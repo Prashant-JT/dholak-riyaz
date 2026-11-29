@@ -814,7 +814,7 @@ Bob must propose a new GitHub release when **any of these thresholds are reached
 1. Propose the release to the user: _"I think we're ready for vX.Y.Z — shall I create the tag and prepare the release notes?"_
 2. Wait for user confirmation that it was tested in the browser
 3. Run: `git tag -a vX.Y.Z -m "..."` and `git push origin vX.Y.Z`
-4. Provide the release notes text for the user to paste into GitHub UI
+4. Publish the GitHub release yourself with the release notes: `gh release create vX.Y.Z --title "..." --notes-file <notes.md> --verify-tag` (the user delegates this — do not ask them to paste notes in the GitHub UI)
 5. Update the **Current release** table above
 
 ### Versioning rules (Semantic Versioning)
