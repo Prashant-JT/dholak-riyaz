@@ -17,6 +17,8 @@ export interface RecordingTake {
     label: string;      // song / bhajan name, may be empty
     kept: boolean;      // uploaded with the session when true
     createdAt: number;
+    /** Still being recorded: checkpointed chunk by chunk, hidden until finished or recovered. */
+    partial?: boolean;
 }
 
 /** Upper bound per block so storage use stays predictable (~2 MB per 5-minute take). */
@@ -72,14 +74,19 @@ async function runRequest<T>(
     });
 }
 
-/** Loads IndexedDB into memory once per page load (restores takes after a reload). */
+/**
+ * Loads IndexedDB into memory once per page load (restores takes after a reload).
+ * Takes left partial by a recording that was interrupted (reload, tab killed) are
+ * recovered here: they become normal takes with the audio checkpointed so far.
+ */
 async function ensureLoaded(): Promise<void> {
     if (memoryLoaded) return;
+    memoryLoaded = true;
     const all = await runRequest<RecordingTake[]>('readonly', store => store.getAll() as IDBRequest<RecordingTake[]>);
     (all ?? []).forEach(take => {
         if (take && take.blob instanceof Blob && !memory.has(take.takeId)) memory.set(take.takeId, take);
     });
-    memoryLoaded = true;
+    await recoverPartialTakes();
 }
 
 /** Registers an in-flight write so callers can wait for it with flushRecordings(). */
@@ -111,17 +118,82 @@ export async function updateTake(takeId: string, patch: Partial<Pick<RecordingTa
     await runRequest('readwrite', store => store.put(take));
 }
 
-/** Takes of one block, oldest first. */
+/** Takes of one block, oldest first. Takes still being recorded are not listed. */
 export async function listTakes(blockId: string): Promise<RecordingTake[]> {
     await ensureLoaded();
     return [...memory.values()]
-        .filter(take => take.blockId === blockId)
+        .filter(take => take.blockId === blockId && !take.partial)
         .sort((a, b) => a.createdAt - b.createdAt);
+}
+
+// ── Takes in progress ────────────────────────────────────────────────────────
+// MediaRecorder keeps a take in RAM until it stops: a reload, a tab killed by iOS
+// or a flat battery would lose all of it. While recording, every chunk is appended
+// to a partial take in IndexedDB; on the next load it becomes a normal take.
+
+const partialChunks = new Map<string, Blob[]>();
+
+/** Opens a partial take for a recording that just started; returns its takeId. */
+export function startPartialTake(blockId: string, mimeType: string): string {
+    const takeId = crypto.randomUUID();
+    partialChunks.set(takeId, []);
+    memory.set(takeId, {
+        takeId, blockId, mimeType, blob: new Blob([], { type: mimeType }),
+        label: '', kept: true, createdAt: Date.now(), partial: true,
+    });
+    return takeId;
+}
+
+/** Appends one recorded chunk and checkpoints the take so far. */
+export async function appendPartialChunk(takeId: string, chunk: Blob): Promise<void> {
+    const take = memory.get(takeId);
+    const chunks = partialChunks.get(takeId);
+    if (!take || !chunks || chunk.size === 0) return;
+    chunks.push(chunk);
+    take.blob = new Blob(chunks, { type: take.mimeType });
+    await runRequest('readwrite', store => store.put(take));
+}
+
+/** Turns the partial take into a finished one with the complete recording. */
+export async function finishPartialTake(takeId: string, blob: Blob): Promise<RecordingTake | null> {
+    const take = memory.get(takeId);
+    partialChunks.delete(takeId);
+    if (!take) return null;
+    take.blob = blob;
+    take.mimeType = blob.type || take.mimeType;
+    delete take.partial;
+    await runRequest('readwrite', store => store.put(take));
+    return take;
+}
+
+/**
+ * Called once per page load: takes left partial by an interrupted recording become
+ * normal takes with the audio checkpointed so far; empty ones are deleted.
+ */
+export async function recoverPartialTakes(): Promise<void> {
+    for (const take of [...memory.values()]) {
+        if (!take.partial || partialChunks.has(take.takeId)) continue;
+        if (take.blob.size === 0) {
+            memory.delete(take.takeId);
+            await runRequest('readwrite', store => store.delete(take.takeId));
+        } else {
+            delete take.partial;
+            await runRequest('readwrite', store => store.put(take));
+        }
+    }
+}
+
+/** Test helper: forgets the in-memory cache, as a page reload would. */
+export function resetMemoryForTests(): void {
+    memory.clear();
+    partialChunks.clear();
+    memoryLoaded = false;
 }
 
 /** Removes every stored take — called when a session is saved, discarded or restarted. */
 export async function clearRecordings(): Promise<void> {
     memory.clear();
+    partialChunks.clear();
     memoryLoaded = true;
     await runRequest('readwrite', store => store.clear());
 }

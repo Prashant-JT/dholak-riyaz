@@ -295,6 +295,7 @@ export const en: Strings = {
         discardConfirm: 'Are you sure? The interrupted session will be lost.',
         discardYes:   'Yes, discard',
         discardNo:    'Cancel',
+        sharePending: (name: string) => `You opened the shared plan “${name}”. It will open once you save or discard this session.`,
         badgePending: '🥁 Session pending save',
         badgeInProgress: '🥁 Session in progress',
         timeAgoLessThan1: 'less than 1 min ago',

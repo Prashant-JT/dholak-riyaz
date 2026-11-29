@@ -4,7 +4,7 @@
  * and the next / finish button.
  */
 
-import { createElement, applyBolIndicators, bolsHaveIndicators, createBolIndicatorsLegend, chunkArray, VIBHAG_DIVIDERS, MAIN_PATTERN_NAME, variationLabel, lehrasForTaal, fillLehraSelect, isMobileLayout } from '../../core/utils.js';
+import { createElement, applyBolIndicators, bolsHaveIndicators, createBolIndicatorsLegend, chunkArray, VIBHAG_DIVIDERS, MAIN_PATTERN_NAME, variationLabel, lehrasForTaal, fillLehraSelect, isMobileLayout, parseBpm } from '../../core/utils.js';
 import { TAALS } from '../../data/taals/index.js';
 import { KAYDAS } from '../../data/kaydas.js';
 import { LEHRAS } from '../../data/lehras.js';
@@ -17,6 +17,7 @@ import type { SessionBlock, SessionState, Matra } from '../../types.js';
 import { saveSessionDraft } from './wizardDraft.js';
 import { renderRecordingZone, releaseRecorders } from './recordingZone.js';
 import { renderBlockNote } from './blockNote.js';
+import { keepScreenOn } from '../../core/wakeLock.js';
 
 export { releaseRecorders } from './recordingZone.js';
 
@@ -78,6 +79,8 @@ export function renderStep2(
         return;
     }
     const isLast = sessionState.currentBlockIndex === sessionState.blocks.length - 1;
+    // Hands are on the dholak during a block: keep the phone from locking
+    void keepScreenOn('riyaz');
     // Restore the block's cycle count before the metronome UI reads it
     cb.setState({ cycleCount: block.cyclesCompleted ?? 0 });
 
@@ -309,6 +312,8 @@ export function buildMetronomeUI(
     cb: Step2Callbacks
 ): void {
     if (cb.getState().metronome) cb.getState().metronome!.stop();
+    // Saved blocks and shared links may carry any tempo: show and play the clamped one
+    initialBpm = parseBpm(initialBpm, 120);
     const metro = new MetronomeEngine();
     metro.setBPM(initialBpm);
     metro.setBeatsPerMeasure(initialBeats);
@@ -874,10 +879,10 @@ function renderEditPanel(
         block.supportType   = supportType;
 
         if (supportType === 'metronome') {
-            block.bpmStart  = parseInt(bpmInput.value, 10);
+            block.bpmStart  = parseBpm(bpmInput.value, block.bpmStart ?? 120);
             // A new start tempo invalidates the end tempo reached with the old one
             block.bpmEnd    = undefined;
-            block.supportRef = `${bpmInput.value} BPM`;
+            block.supportRef = `${block.bpmStart} BPM`;
             block.supportUrl = '';
             // Tutorial of the newly selected variation (falls back to the taal tutorial)
             const variation = varSelect.value === '__main__'

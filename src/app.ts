@@ -8,6 +8,7 @@ import { ViewManager } from './components/viewManager.js';
 import { MetronomeEngine } from './components/metronome.js';
 import { DarkModeToggle } from './components/darkModeToggle.js';
 import { CONFIG } from './core/config.js';
+import { keepScreenOn, releaseScreen } from './core/wakeLock.js';
 import { updateSessionBadge } from './views/riyaz/sessionWizard.js';
 import { t, getLang } from './i18n/index.js';
 import type { NavigateEventDetail } from './types.js';
@@ -49,6 +50,8 @@ class Application {
             if (this.metronome.getPlayingState()) {
                 this.metronome.stop();
             }
+            void releaseScreen('metronome');
+            void releaseScreen('lehra');
 
             if (this.viewManager) {
                 this.viewManager.showView(viewId);
@@ -272,6 +275,7 @@ class Application {
             newButton.addEventListener('click', () => {
                 if (!this.metronome.getPlayingState()) {
                     this.metronome.start();
+                    void keepScreenOn('metronome');
                     newButton.textContent = t('metronome.stop');
                     newButton.classList.remove('btn-primary');
                     newButton.classList.add('btn-danger');
@@ -281,6 +285,7 @@ class Application {
                     }
                 } else {
                     this.metronome.stop();
+                    void releaseScreen('metronome');
                     newButton.textContent = t('metronome.start');
                     newButton.classList.remove('btn-danger');
                     newButton.classList.add('btn-primary');
@@ -301,6 +306,7 @@ class Application {
                 // If playing, stop it first
                 if (this.metronome.getPlayingState()) {
                     this.metronome.stop();
+                    void releaseScreen('metronome');
                     
                     // Get the updated play/stop button from the DOM
                     const currentPlayButton = document.getElementById('playStopBtn') as HTMLButtonElement | null;
@@ -375,9 +381,13 @@ class Application {
                 if (selectedURL) {
                     iframe.src = selectedURL;
                     container.classList.remove('hidden');
+                    // The video plays inside an iframe we cannot observe: keep the
+                    // screen on while a lehra is loaded (released on view change)
+                    void keepScreenOn('lehra');
                 } else {
                     iframe.src = '';
                     container.classList.add('hidden');
+                    void releaseScreen('lehra');
                 }
             });
         }

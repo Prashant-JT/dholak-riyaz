@@ -4,7 +4,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { chunkArray, bolsHaveIndicators, applyBolIndicators, VIBHAG_DIVIDERS, escapeHtml, createElement, lehrasForTaal, fillLehraSelect } from '../src/core/utils';
+import { chunkArray, bolsHaveIndicators, applyBolIndicators, VIBHAG_DIVIDERS, escapeHtml, createElement, lehrasForTaal, fillLehraSelect, parseBpm } from '../src/core/utils';
 import { LEHRAS, LEHRA_SHARED_TAALS } from '../src/data/lehras';
 import { TAALS } from '../src/data/taals/index';
 
@@ -205,5 +205,15 @@ describe('fillLehraSelect', () => {
         fillLehraSelect(sel, lehrasForTaal('dadra'));
         expect(sel.options[0]).toBe(placeholder);
         expect(sel.options).toHaveLength(2);
+    });
+});
+
+describe('parseBpm', () => {
+    it('clamps to 40–400 and falls back on garbage', () => {
+        expect(parseBpm('-10', 120)).toBe(40);
+        expect(parseBpm('1000', 120)).toBe(400);
+        expect(parseBpm('', 120)).toBe(120);
+        expect(parseBpm('abc', 80)).toBe(80);
+        expect(parseBpm('95', 120)).toBe(95);
     });
 });

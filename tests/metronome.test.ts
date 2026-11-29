@@ -90,3 +90,35 @@ describe('MetronomeEngine beat timing', () => {
         expect(beats.length).toBe(n);
     });
 });
+
+describe('MetronomeEngine BPM range', () => {
+    it('clamps BPM to the range the app offers (40–400)', async () => {
+        const { MetronomeEngine, ENGINE_MIN_BPM, ENGINE_MAX_BPM } = await import('../src/components/metronome');
+        expect([ENGINE_MIN_BPM, ENGINE_MAX_BPM]).toEqual([40, 400]);
+        const m = new MetronomeEngine();
+        m.setBPM(-10);
+        expect(m.getBPM()).toBe(40);
+        m.setBPM(5000);
+        expect(m.getBPM()).toBe(400);
+        m.setBPM(40);
+        expect(m.getBPM()).toBe(40);
+    });
+
+    it('ignores values that are not numbers', async () => {
+        const { MetronomeEngine } = await import('../src/components/metronome');
+        const m = new MetronomeEngine();
+        m.setBPM(90);
+        m.setBPM(Number.NaN);
+        expect(m.getBPM()).toBe(90);
+    });
+
+    it('a negative BPM no longer freezes the scheduler', async () => {
+        const { MetronomeEngine } = await import('../src/components/metronome');
+        const m = new MetronomeEngine();
+        m.setBPM(-10);
+        m.start();
+        advance(0.5);   // would loop forever before the clamp
+        m.stop();
+        expect(m.getBPM()).toBe(40);
+    });
+});

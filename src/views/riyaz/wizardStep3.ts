@@ -67,7 +67,18 @@ export function renderStep3(
             boxSizing: 'border-box', fontFamily: 'inherit', lineHeight: '1.6'
         }
     }) as HTMLTextAreaElement;
-    textarea.addEventListener('input', () => { sessionState.notes = textarea.value; });
+    textarea.value = sessionState.notes ?? '';
+    // Kept in the draft (debounced) so a reload or a view switch does not lose the notes
+    const persist = (): void => saveSessionDraft(sessionState, Date.now(), true);
+    let notesTimer: number | null = null;
+    textarea.addEventListener('input', () => {
+        sessionState.notes = textarea.value;
+        if (notesTimer !== null) clearTimeout(notesTimer);
+        notesTimer = window.setTimeout(() => { notesTimer = null; persist(); }, 400);
+    });
+    textarea.addEventListener('blur', () => {
+        if (notesTimer !== null) { clearTimeout(notesTimer); notesTimer = null; persist(); }
+    });
     notesCard.appendChild(textarea);
 
     // Joint session toggle
@@ -80,6 +91,11 @@ export function renderStep3(
         }
     });
     const jointCheckbox = createElement('input', { type: 'checkbox', id: 'joint-session-toggle' }) as HTMLInputElement;
+    jointCheckbox.checked = sessionState.joint === true;
+    jointCheckbox.addEventListener('change', () => {
+        sessionState.joint = jointCheckbox.checked;
+        persist();
+    });
     jointCheckbox.style.cssText = 'width:18px;height:18px;cursor:pointer;accent-color:var(--orange-500)';
     const jointLabel = createElement('label', { for: 'joint-session-toggle' });
     jointLabel.style.cssText = 'cursor:pointer;font-size:0.95rem;user-select:none';

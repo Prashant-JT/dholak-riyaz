@@ -249,4 +249,5 @@ export interface SessionState {
     blocks: SessionBlock[];
     currentBlockIndex: number;
     notes: string;
+    joint?: boolean;                // "practised together" toggle in step 3
 }

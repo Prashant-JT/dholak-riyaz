@@ -38,11 +38,14 @@ import {
 
 import { renderStep3 } from './wizardStep3.js';
 import { clearRecordings } from './recordingDraft.js';
+import { releaseScreen } from '../../core/wakeLock.js';
 
 export class SessionWizardView implements View {
     private container!: HTMLElement;
     private sessionState!: SessionState;
     private blockStartTime: number = 0;
+    /** A shared plan opened while an unsaved session exists: shown once that session is dealt with. */
+    private pendingShare: { name: string; blocks: SessionBlock[] } | null = null;
 
     // Step2 state — managed here so it can be passed by reference
     private step2State: Step2State = {
@@ -66,6 +69,7 @@ export class SessionWizardView implements View {
         stopTimer(cleanupCb);
         stopMetronome(cleanupCb);
         releaseRecorders();
+        void releaseScreen('riyaz');
     }
 
     public render(): HTMLElement {
@@ -75,18 +79,21 @@ export class SessionWizardView implements View {
         seedDefaultTemplates();
         this.container = createElement('section', { id: 'riyaz', className: 'view-section' });
 
-        // 1. A shared link always takes priority
         const hashParam = extractShareHash();
-        if (hashParam) {
-            const parsed = hashToBlocks(hashParam);
-            this.doStep1([], parsed ?? null);
+        const share = hashParam ? hashToBlocks(hashParam) : null;
+        const draft = loadSessionDraft();
+
+        // 1. An unsaved session comes first: opening a shared link must never wipe it.
+        //    The shared plan waits until that session is saved or discarded.
+        if (draft) {
+            if (share) this.pendingShare = share;
+            this.renderDraftRecovery(draft);
             return this.container;
         }
 
-        // 2. Recover interrupted session
-        const draft = loadSessionDraft();
-        if (draft) {
-            this.renderDraftRecovery(draft);
+        // 2. Shared link
+        if (hashParam) {
+            this.doStep1([], share);
             return this.container;
         }
 
@@ -97,6 +104,11 @@ export class SessionWizardView implements View {
     // ── Step coordination ────────────────────────────────────────────────────
 
     private doStep1(blocks: SessionBlock[] = [], share: { name: string; blocks: SessionBlock[] } | null = null): void {
+        // A shared plan held back by the recovery banner is offered as soon as step 1 opens
+        if (!share && this.pendingShare) {
+            share = this.pendingShare;
+            this.pendingShare = null;
+        }
         renderStep1(this.container, {
             onStart:  (b) => this.startSession(b),
             onStep1:  (b) => this.doStep1(b ?? []),
@@ -157,6 +169,7 @@ export class SessionWizardView implements View {
     private doStep3(): void {
         // Stop a recording still running on the last block so its take is stored
         releaseRecorders();
+        void releaseScreen('riyaz');
         // Blocks never played (0 s, e.g. skipped by jumping to the last block) are
         // not part of the session: saving them would award medals for taals never played
         this.sessionState.blocks = this.sessionState.blocks.filter(b => (b.durationSecs ?? 0) > 0);
@@ -192,6 +205,10 @@ export class SessionWizardView implements View {
         const totalBlocks = draft.state.blocks.length;
 
         const card = createElement('div', { className: 'session-draft-recovery' });
+        if (this.pendingShare) {
+            card.appendChild(createElement('p', { className: 'session-share-pending text-muted text-sm' },
+                t('recovery.sharePending', this.pendingShare.name)));
+        }
         card.appendChild(createElement('div', { className: 'session-draft-recovery__icon' }, allBlocksDone ? '🎉' : '🔄'));
         card.appendChild(createElement('h3', { className: 'session-draft-recovery__title' },
             allBlocksDone ? t('recovery.doneTitle') : t('recovery.interTitle')));

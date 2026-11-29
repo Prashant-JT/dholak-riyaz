@@ -3,7 +3,7 @@
  * Templates, block list, Warm Up / Practice / Pickup forms and the start button.
  */
 
-import { createElement, variationLabel, MAIN_PATTERN_NAME, lehrasForTaal, fillLehraSelect } from '../../core/utils.js';
+import { createElement, variationLabel, MAIN_PATTERN_NAME, lehrasForTaal, fillLehraSelect, parseBpm } from '../../core/utils.js';
 import { TAALS } from '../../data/taals/index.js';
 import { KAYDAS } from '../../data/kaydas.js';
 import { LEHRAS } from '../../data/lehras.js';
@@ -655,7 +655,7 @@ function createPracticeBlockForm(existingBlocks: SessionBlock[], cb: Step1Callba
         let supportRef = '';
         let supportUrl = '';
         if (supportType === 'metronome') {
-            supportRef = `${bpmInput.value} BPM`;
+            supportRef = `${parseBpm(bpmInput.value, 120)} BPM`;
         } else if (supportType === 'song' && subSel?.value === '__custom__') {
             const ct = subSelectorContainer.querySelector('[data-custom-title]') as HTMLInputElement | null;
             const cu = subSelectorContainer.querySelector('[data-custom-url]') as HTMLInputElement | null;
@@ -680,7 +680,7 @@ function createPracticeBlockForm(existingBlocks: SessionBlock[], cb: Step1Callba
             id: crypto.randomUUID(), type: 'practice',
             taalId, taalName: TAALS[taalId]?.name ?? taalId,
             variationName: varName, tutorialUrl, supportType, supportRef, supportUrl,
-            bpmStart: supportType === 'metronome' ? parseInt(bpmInput.value, 10) : undefined,
+            bpmStart: supportType === 'metronome' ? parseBpm(bpmInput.value, 120) : undefined,
             timerMode: 'free',
         };
         cb.onStep1([...existingBlocks, block]);

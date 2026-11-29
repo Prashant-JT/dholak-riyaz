@@ -10,9 +10,13 @@ import { createElement, MAIN_PATTERN_NAME } from '../../core/utils.js';
 import { t } from '../../i18n/index.js';
 import type { SessionBlock } from '../../types.js';
 import {
-    addTake, updateTake, listTakes, trackPendingWrite,
+    updateTake, listTakes, trackPendingWrite,
+    startPartialTake, appendPartialChunk, finishPartialTake,
     MAX_TAKES_PER_BLOCK, type RecordingTake,
 } from './recordingDraft.js';
+
+/** Chunk length while recording: at most this much audio is lost if the page dies. */
+const CHECKPOINT_MS = 5000;
 import { formatTime } from './wizardStep2.js';
 
 export const TAKE_LABEL_MAX = 80;
@@ -250,12 +254,19 @@ export function renderRecordingZone(block: SessionBlock): HTMLElement {
         const recorder = new MediaRecorder(dest.stream, recOptions);
         mediaRecorder = recorder;
         const chunks: BlobPart[] = [];
+        const recordedTypeAtStart = mimeType || recorder.mimeType || 'audio/webm';
+        // Checkpointed to IndexedDB chunk by chunk (see recordingDraft.ts)
+        const partialId = startPartialTake(block.id, recordedTypeAtStart);
+        let checkpoint: Promise<void> = Promise.resolve();
 
         let markStored: () => void = () => {};
         stopped = new Promise<void>(resolve => { markStored = resolve; });
 
         recorder.addEventListener('dataavailable', (e: BlobEvent) => {
-            if (e.data.size > 0) chunks.push(e.data);
+            if (e.data.size === 0) return;
+            chunks.push(e.data);
+            const chunk = e.data;
+            checkpoint = checkpoint.then(() => appendPartialChunk(partialId, chunk));
         });
 
         recorder.addEventListener('stop', () => {
@@ -265,17 +276,12 @@ export function renderRecordingZone(block: SessionBlock): HTMLElement {
             clearInterval(recTick);
 
             const recordedType = mimeType || recorder.mimeType || 'audio/webm';
-            const take: RecordingTake = {
-                takeId:    crypto.randomUUID(),
-                blockId:   block.id,
-                blob:      new Blob(chunks, { type: recordedType }),
-                mimeType:  recordedType,
-                label:     '',
-                kept:      true,     // kept by default — uncheck to leave it out of the session
-                createdAt: Date.now(),
-            };
-            void addTake(take).finally(markStored);
-            if (wrapper.isConnected) renderTake(take);
+            const fullBlob = new Blob(chunks, { type: recordedType });
+            // Wait for the last checkpoint so it cannot overwrite the finished take
+            void checkpoint
+                .then(() => finishPartialTake(partialId, fullBlob))
+                .then(take => { if (take && wrapper.isConnected) renderTake(take); })
+                .finally(markStored);
 
             mediaRecorder = null;
             stopped = null;
@@ -285,7 +291,14 @@ export function renderRecordingZone(block: SessionBlock): HTMLElement {
             refreshLimit();
         });
 
-        recorder.start();
+        recorder.start(CHECKPOINT_MS);
+        // Going to the background (screen lock, app switch) may be the last chance
+        // before iOS kills the page: checkpoint the audio recorded since the last chunk
+        const flushOnHide = (): void => {
+            if (document.visibilityState === 'hidden' && recorder.state === 'recording') recorder.requestData();
+        };
+        document.addEventListener('visibilitychange', flushOnHide);
+        recorder.addEventListener('stop', () => document.removeEventListener('visibilitychange', flushOnHide));
         starting = false;
         recBtn.disabled = false;
         recBtn.textContent = t('step2.recStop');

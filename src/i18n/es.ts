@@ -305,6 +305,7 @@ export const es = {
         discardConfirm: '¿Seguro? Se perderá la sesión interrumpida.',
         discardYes:   'Sí, descartar',
         discardNo:    'Cancelar',
+        sharePending: (name: string) => `Has abierto el plan compartido «${name}». Se abrirá cuando guardes o descartes esta sesión.`,
         badgePending: '🥁 Sesión pendiente de guardar',
         badgeInProgress: '🥁 Sesión en curso',
         timeAgoLessThan1: 'hace menos de 1 min',
