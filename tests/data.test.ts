@@ -10,6 +10,7 @@ import { SONGS } from '../src/data/songs';
 import { KAYDAS } from '../src/data/kaydas';
 import { FILLERS } from '../src/data/fillers';
 import { CONFIG } from '../src/core/config';
+import { LEHRAS } from '../src/data/lehras';
 
 // ── TAALS ─────────────────────────────────────────────────────────────────────
 
@@ -169,6 +170,24 @@ describe('CONFIG navigation integrity', () => {
         CONFIG.NAVIGATION.forEach((item, i) => {
             expect(item.id, `nav[${i}].id`).toBeTruthy();
             expect(item.label, `nav[${i}].label`).toBeTruthy();
+        });
+    });
+});
+
+// ── LEHRAS ────────────────────────────────────────────────────────────────────
+
+describe('LEHRAS data integrity', () => {
+    it('every lehra has a taal that exists in TAALS', () => {
+        LEHRAS.forEach(l => expect(Object.keys(TAALS), l.label).toContain(l.taal));
+    });
+
+    it('every lehra url is a YouTube embed', () => {
+        LEHRAS.forEach(l => expect(l.url, l.label).toMatch(/^https:\/\/www\.youtube\.com\/embed\/[\w-]+$/));
+    });
+
+    it('has the Dadra 80 BPM lehra', () => {
+        expect(LEHRAS.find(l => l.taal === 'dadra')).toEqual({
+            taal: 'dadra', label: '80 BPM - 9 mins', url: 'https://www.youtube.com/embed/yQMJTiumpJo',
         });
     });
 });

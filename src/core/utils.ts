@@ -4,7 +4,9 @@
  */
 
 import { t } from '../i18n/index.js';
-import type { ElementAttributes } from '../types';
+import { LEHRAS, LEHRA_SHARED_TAALS } from '../data/lehras.js';
+import { TAALS } from '../data/taals/index.js';
+import type { ElementAttributes, Lehra } from '../types';
 
 /**
  * Creates an HTML element with attributes and content
@@ -226,4 +228,63 @@ export function setupSearchFilter(
         emptyMsg.style.display = visibleCount > 0 ? 'none' : '';
         updateCounter(visibleCount, query);
     });
+}
+
+// ── LEHRAS ───────────────────────────────────────────────────────────────────
+
+/**
+ * Lehras usable for one taal (taal id = key of TAALS), in data order:
+ * its own lehras plus those of the taals listed in LEHRA_SHARED_TAALS.
+ */
+export function lehrasForTaal(taalId: string): Lehra[] {
+    const taals = [taalId, ...(LEHRA_SHARED_TAALS[taalId] ?? [])];
+    return LEHRAS.filter(l => taals.includes(l.taal) && l.url);
+}
+
+/**
+ * Appends lehra <option>s to a select (existing options are kept).
+ * `grouped` wraps them in one <optgroup> per taal, ordered by beats ascending.
+ * An empty list adds a single disabled "no lehras" option.
+ * A `selectedUrl` outside the list (a saved block whose lehra belongs to another
+ * taal) is kept as an extra first option when `selectedLabel` is given, so editing
+ * that block does not silently swap or drop its lehra.
+ */
+export function fillLehraSelect(
+    select: HTMLSelectElement,
+    lehras: Lehra[],
+    options: { selectedUrl?: string; selectedLabel?: string; grouped?: boolean } = {}
+): void {
+    const { selectedUrl, selectedLabel } = options;
+    const keepSaved = !!selectedUrl && !!selectedLabel && !lehras.some(l => l.url === selectedUrl);
+    if (keepSaved) {
+        select.appendChild(createElement('option', { value: selectedUrl }, selectedLabel));
+    }
+
+    if (lehras.length === 0) {
+        if (!keepSaved) {
+            select.appendChild(createElement('option', { value: '', disabled: 'true' }, t('step1.lehraNone')));
+        }
+        if (keepSaved) select.value = selectedUrl;
+        return;
+    }
+
+    const toOption = (l: Lehra): HTMLOptionElement =>
+        createElement('option', { value: l.url }, l.label) as HTMLOptionElement;
+
+    if (!options.grouped) {
+        lehras.forEach(l => select.appendChild(toOption(l)));
+    } else {
+        const taalIds = [...new Set(lehras.map(l => l.taal))]
+            .sort((a, b) => (TAALS[a]?.beats ?? Infinity) - (TAALS[b]?.beats ?? Infinity));
+        taalIds.forEach(id => {
+            const group = createElement('optgroup', { label: TAALS[id]?.name ?? id });
+            lehras.filter(l => l.taal === id).forEach(l => group.appendChild(toOption(l)));
+            select.appendChild(group);
+        });
+    }
+
+    // Set after the options exist: selection set on detached options is not reliable
+    if (selectedUrl && (keepSaved || lehras.some(l => l.url === selectedUrl))) {
+        select.value = selectedUrl;
+    }
 }

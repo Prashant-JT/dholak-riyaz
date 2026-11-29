@@ -3,7 +3,7 @@
  * Templates, block list, Warm Up / Practice / Pickup forms and the start button.
  */
 
-import { createElement, variationLabel, MAIN_PATTERN_NAME } from '../../core/utils.js';
+import { createElement, variationLabel, MAIN_PATTERN_NAME, lehrasForTaal, fillLehraSelect } from '../../core/utils.js';
 import { TAALS } from '../../data/taals/index.js';
 import { KAYDAS } from '../../data/kaydas.js';
 import { LEHRAS } from '../../data/lehras.js';
@@ -384,9 +384,7 @@ function createWarmUpForm(existingBlocks: SessionBlock[], cb: Step1Callbacks): H
     const lehraField = createElement('div', { className: 'session-form-field' });
     lehraField.appendChild(createElement('label', {}, t('step1.warmUpLehra')));
     const lehraSelect = createElement('select', { className: 'w-full' }) as HTMLSelectElement;
-    LEHRAS.filter(l => l.url).forEach(l => {
-        lehraSelect.appendChild(createElement('option', { value: l.url }, l.label) as HTMLOptionElement);
-    });
+    fillLehraSelect(lehraSelect, LEHRAS.filter(l => l.url), { grouped: true });
     lehraField.appendChild(lehraSelect);
     wrapper.appendChild(lehraField);
 
@@ -398,6 +396,16 @@ function createWarmUpForm(existingBlocks: SessionBlock[], cb: Step1Callbacks): H
     });
     kaydaField.appendChild(kaydaSelect);
     wrapper.appendChild(kaydaField);
+
+    // Default the lehra to the kayda's taal (kayda.taal is the taal name, e.g. 'Teental').
+    // A taal without lehras keeps the current choice.
+    const matchLehraToKayda = (): void => {
+        const kaydaTaal = KAYDAS[kaydaSelect.value]?.taal.toLowerCase() ?? '';
+        const usable = lehrasForTaal(kaydaTaal);
+        if (usable.length && !usable.some(l => l.url === lehraSelect.value)) lehraSelect.value = usable[0].url;
+    };
+    matchLehraToKayda();
+    kaydaSelect.addEventListener('change', matchLehraToKayda);
 
     const addBtn = createElement('button', { className: 'btn-primary session-add-btn' }, t('step1.warmUpAddBtn'));
     addBtn.addEventListener('click', () => {
@@ -625,16 +633,14 @@ function createPracticeBlockForm(existingBlocks: SessionBlock[], cb: Step1Callba
         } else if (supportType === 'lehra') {
             subSelectorContainer.appendChild(createElement('label', {}, t('step1.supportLehra')));
             const sel = createElement('select', { className: 'w-full', 'data-sub-select': 'lehra' }) as HTMLSelectElement;
-            LEHRAS.filter(l => l.url).forEach(l => {
-                sel.appendChild(createElement('option', { value: l.url }, l.label) as HTMLOptionElement);
-            });
+            fillLehraSelect(sel, lehrasForTaal(taalSelect.value));
             subSelectorContainer.appendChild(sel);
         }
     };
     refreshSubSelector(supportSelect.value);
     supportSelect.addEventListener('change', () => refreshSubSelector(supportSelect.value));
     taalSelect.addEventListener('change', () => {
-        if (supportSelect.value === 'song') refreshSubSelector('song');
+        if (supportSelect.value === 'song' || supportSelect.value === 'lehra') refreshSubSelector(supportSelect.value);
     });
 
     const addBtn = createElement('button', { className: 'btn-primary session-add-btn' }, t('step1.practiceAddBtn'));
@@ -643,6 +649,8 @@ function createPracticeBlockForm(existingBlocks: SessionBlock[], cb: Step1Callba
         const varName = varSelect.value === '__main__' ? MAIN_PATTERN_NAME : varSelect.value;  // always Spanish for DB storage
         const supportType = supportSelect.value as 'metronome' | 'song' | 'lehra';
         const subSel = subSelectorContainer.querySelector('[data-sub-select]') as HTMLSelectElement | null;
+        // Taal without lehras: the select shows a disabled "none" option — nothing to add
+        if (supportType === 'lehra' && !subSel?.value) return;
 
         let supportRef = '';
         let supportUrl = '';

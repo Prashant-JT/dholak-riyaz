@@ -4,7 +4,7 @@
  * and the next / finish button.
  */
 
-import { createElement, applyBolIndicators, bolsHaveIndicators, createBolIndicatorsLegend, chunkArray, VIBHAG_DIVIDERS, MAIN_PATTERN_NAME, variationLabel } from '../../core/utils.js';
+import { createElement, applyBolIndicators, bolsHaveIndicators, createBolIndicatorsLegend, chunkArray, VIBHAG_DIVIDERS, MAIN_PATTERN_NAME, variationLabel, lehrasForTaal, fillLehraSelect } from '../../core/utils.js';
 import { TAALS } from '../../data/taals/index.js';
 import { KAYDAS } from '../../data/kaydas.js';
 import { LEHRAS } from '../../data/lehras.js';
@@ -629,11 +629,7 @@ function renderEditPanel(
         const lehraField = createElement('div', { className: 'session-form-field' });
         lehraField.appendChild(createElement('label', {}, t('step1.warmUpLehra')));
         const lehraSelect = createElement('select', { className: 'w-full' }) as HTMLSelectElement;
-        LEHRAS.filter(l => l.url).forEach(l => {
-            const opt = createElement('option', { value: l.url }, l.label) as HTMLOptionElement;
-            if (l.url === block.lehraUrl) opt.selected = true;
-            lehraSelect.appendChild(opt);
-        });
+        fillLehraSelect(lehraSelect, LEHRAS.filter(l => l.url), { grouped: true, selectedUrl: block.lehraUrl });
         lehraField.appendChild(lehraSelect);
         panel.appendChild(lehraField);
 
@@ -847,10 +843,12 @@ function renderEditPanel(
         } else if (supportType === 'lehra') {
             subContainer.appendChild(createElement('label', {}, t('step1.supportLehra')));
             const sel = createElement('select', { className: 'w-full', 'data-sub-select': 'lehra' }) as HTMLSelectElement;
-            LEHRAS.filter(l => l.url).forEach(l => {
-                const opt = createElement('option', { value: l.url }, l.label) as HTMLOptionElement;
-                if (l.url === (currentUrl ?? block.supportUrl)) opt.selected = true;
-                sel.appendChild(opt);
+            // A saved block may hold a lehra of another taal (allowed before lehras were tagged):
+            // keep it while the taal is unchanged, so a variation-only edit does not swap it
+            const keepSaved = block.supportType === 'lehra' && taalSelect.value === block.taalId;
+            fillLehraSelect(sel, lehrasForTaal(taalSelect.value), {
+                selectedUrl:   currentUrl ?? block.supportUrl,
+                selectedLabel: keepSaved ? block.supportRef : undefined,
             });
             subContainer.appendChild(sel);
         }
@@ -858,7 +856,7 @@ function renderEditPanel(
     refreshSubSelector(supportSelect.value, block.supportUrl);
     supportSelect.addEventListener('change', () => refreshSubSelector(supportSelect.value));
     taalSelect.addEventListener('change', () => {
-        if (supportSelect.value === 'song') refreshSubSelector('song');
+        if (supportSelect.value === 'song' || supportSelect.value === 'lehra') refreshSubSelector(supportSelect.value);
     });
 
     const confirmBtn = createElement('button', { className: 'btn-primary session-edit-confirm-btn' }, t('step2.confirmChanges'));
@@ -867,6 +865,8 @@ function renderEditPanel(
         const varName    = varSelect.value === '__main__' ? MAIN_PATTERN_NAME : varSelect.value;  // always Spanish for DB storage
         const supportType = supportSelect.value as 'metronome' | 'song' | 'lehra';
         const subSel     = subContainer.querySelector('[data-sub-select]') as HTMLSelectElement | null;
+        // Taal without lehras: the select shows a disabled "none" option — nothing to confirm
+        if (supportType === 'lehra' && !subSel?.value) return;
 
         block.taalId        = taalId;
         block.taalName      = TAALS[taalId]?.name ?? taalId;

@@ -3,7 +3,7 @@
  * Metronome and lehra player
  */
 
-import { createElement, createSectionHeader } from '../core/utils.js';
+import { createElement, createSectionHeader, fillLehraSelect } from '../core/utils.js';
 import { CONFIG } from '../core/config.js';
 import { LEHRAS } from '../data/lehras.js';
 import { t } from '../i18n/index.js';
@@ -236,12 +236,7 @@ export class DashboardView implements View {
         });
 
         select.appendChild(createElement('option', { value: '' }, t('metronome.lehrasPlaceholder')));
-        LEHRAS.forEach(lehra => {
-            const option = createElement('option', {
-                value: lehra.url
-            }, lehra.label);
-            select.appendChild(option);
-        });
+        fillLehraSelect(select as HTMLSelectElement, LEHRAS, { grouped: true });
         
         selectContainer.appendChild(select);
         card.appendChild(selectContainer);

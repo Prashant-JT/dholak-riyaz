@@ -197,6 +197,7 @@ export const en: Strings = {
         supportMetronome: 'Metronome',
         supportSong:    'Song',
         supportLehra:   'Lehra',
+        lehraNone:      'No lehras for this taal',
         bpmLabel:       'Starting BPM',
         songSearchPlaceholder: '🔍 Search song…',
         songNoResults:  'No results',

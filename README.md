@@ -14,7 +14,7 @@ Interactive practice system for Dholak with a high-precision metronome, session 
 - High-precision metronome using the **Web Audio API**
 - Range 60–400 BPM with +/− buttons, slider and 5 quick presets: **Slow (60) / Moderate (80) / Medium (120) / Fast (180) / Drut (240)**
 - Start/Reset buttons visible without scrolling on mobile
-- Integration with **Lehras** (YouTube practice loops at different tempos)
+- Integration with **Lehras** (YouTube practice loops at different tempos, tagged by taal — practice blocks only offer the lehras of their taal; Keherwa also uses the Teental ones)
 - Beats-per-bar selector (4, 6, 7, 8, 10, 12, 14, 16)
 
 ### 📚 Theory & Bols
@@ -113,7 +113,7 @@ Dholak/
 │   │   ├── bols.ts             # Bol glossary
 │   │   ├── kaydas.ts           # Kaydas and variations
 │   │   ├── fillers.ts          # Pickups, fillers and cuts
-│   │   ├── lehras.ts           # Practice loops (YouTube) — no UI strings
+│   │   ├── lehras.ts           # Practice loops (YouTube), each tagged with its taal id — no UI strings
 │   │   ├── songs.ts            # Songs with identified taal
 │   │   ├── defaultTemplates.ts # Predefined session templates
 │   │   └── taals/

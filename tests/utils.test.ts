@@ -4,7 +4,9 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { chunkArray, bolsHaveIndicators, applyBolIndicators, VIBHAG_DIVIDERS, escapeHtml, createElement } from '../src/core/utils';
+import { chunkArray, bolsHaveIndicators, applyBolIndicators, VIBHAG_DIVIDERS, escapeHtml, createElement, lehrasForTaal, fillLehraSelect } from '../src/core/utils';
+import { LEHRAS, LEHRA_SHARED_TAALS } from '../src/data/lehras';
+import { TAALS } from '../src/data/taals/index';
 
 // ── chunkArray ────────────────────────────────────────────────────────────────
 
@@ -136,5 +138,72 @@ describe('createElement', () => {
         const el = createElement('p', {}, '<img src=x onerror=alert(1)>');
         expect(el.children.length).toBe(0);
         expect(el.textContent).toBe('<img src=x onerror=alert(1)>');
+    });
+});
+
+// ── lehrasForTaal / fillLehraSelect ───────────────────────────────────────────
+
+describe('lehrasForTaal', () => {
+    it('returns only the lehras of the given taal', () => {
+        const dadra = lehrasForTaal('dadra');
+        expect(dadra).toHaveLength(1);
+        expect(dadra[0].url).toBe('https://www.youtube.com/embed/yQMJTiumpJo');
+        expect(lehrasForTaal('teental')).toHaveLength(8);
+    });
+
+    it('returns an empty list for a taal without lehras', () => {
+        expect(lehrasForTaal('rupak')).toEqual([]);
+    });
+
+    it('gives Keherwa the Teental lehras (two Keherwa cycles = one Teental cycle)', () => {
+        expect(lehrasForTaal('keherwa')).toEqual(lehrasForTaal('teental'));
+        expect(lehrasForTaal('keherwa')).toHaveLength(8);
+    });
+
+    it('every LEHRA_SHARED_TAALS entry points at real taals', () => {
+        Object.entries(LEHRA_SHARED_TAALS).forEach(([taal, others]) => {
+            expect(Object.keys(TAALS)).toContain(taal);
+            others.forEach(o => expect(Object.keys(TAALS)).toContain(o));
+        });
+    });
+});
+
+describe('fillLehraSelect', () => {
+    const newSelect = (): HTMLSelectElement => document.createElement('select');
+
+    it('preselects selectedUrl', () => {
+        const sel = newSelect();
+        const url = 'https://www.youtube.com/embed/_iPJmUH0zqA';
+        fillLehraSelect(sel, lehrasForTaal('teental'), { selectedUrl: url });
+        expect(sel.options).toHaveLength(8);
+        expect(sel.value).toBe(url);
+    });
+
+    it('shows a disabled none option for an empty list', () => {
+        const sel = newSelect();
+        fillLehraSelect(sel, []);
+        expect(sel.options).toHaveLength(1);
+        expect(sel.options[0].value).toBe('');
+        expect(sel.options[0].disabled).toBe(true);
+        expect(sel.options[0].textContent).toBeTruthy();
+    });
+
+    it('groups by taal ordered by beats when grouped', () => {
+        const sel = newSelect();
+        fillLehraSelect(sel, LEHRAS, { grouped: true });
+        const groups = Array.from(sel.querySelectorAll('optgroup'));
+        expect(groups.map(g => g.label)).toEqual([TAALS.dadra.name, TAALS.teental.name]);
+        expect(groups[0].querySelectorAll('option')).toHaveLength(1);
+        expect(groups[1].querySelectorAll('option')).toHaveLength(8);
+    });
+
+    it('appends after existing options', () => {
+        const sel = newSelect();
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        sel.appendChild(placeholder);
+        fillLehraSelect(sel, lehrasForTaal('dadra'));
+        expect(sel.options[0]).toBe(placeholder);
+        expect(sel.options).toHaveLength(2);
     });
 });

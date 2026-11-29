@@ -112,6 +112,7 @@ export interface KaydasData {
 // ── LEHRAS TYPES ─────────────────────────────────────────────────────────────
 
 export interface Lehra {
+    taal: string;   // taal id — key of TAALS (e.g. 'teental', 'dadra')
     label: string;
     url: string;
 }

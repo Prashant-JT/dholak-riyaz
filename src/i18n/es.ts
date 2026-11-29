@@ -204,6 +204,7 @@ export const es = {
         supportMetronome: 'Metrónomo',
         supportSong:    'Canción',
         supportLehra:   'Lehra',
+        lehraNone:      'No hay lehras para este taal',
         bpmLabel:       'BPM inicial',
         songSearchPlaceholder: '🔍 Buscar canción…',
         songNoResults:  'Sin resultados',
