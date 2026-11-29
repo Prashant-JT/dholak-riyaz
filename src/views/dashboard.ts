@@ -28,7 +28,7 @@ export class DashboardView implements View {
         const card = createElement('div', { className: 'card p-6 mb-6' });
         
         card.appendChild(createElement('h3', {
-            className: 'text-xl font-semibold text-slate-800 dark:text-slate-100 mb-4'
+            className: 'text-xl font-semibold text-slate-800 mb-4'
         }, t('metronome.cardTitle')));
         
         const displayContainer = createElement('div', {
@@ -61,7 +61,7 @@ export class DashboardView implements View {
         bpmRow.appendChild(bpmMinus);
         bpmRow.appendChild(createElement('div', {
             id: 'bpmDisplay',
-            className: 'text-5xl font-bold text-slate-800 dark:text-slate-100 mono-font'
+            className: 'text-5xl font-bold text-slate-800 mono-font'
         }, CONFIG.METRONOME.DEFAULT_BPM.toString()));
 
         const bpmPlus = createElement('button', {
@@ -73,7 +73,7 @@ export class DashboardView implements View {
         displayContainer.appendChild(bpmRow);
 
         displayContainer.appendChild(createElement('p', {
-            className: 'text-slate-500 dark:text-slate-400 text-sm mb-4'
+            className: 'text-slate-500 text-sm mb-4'
         }, t('metronome.bpmLabel')));
         
         // Cycle counter
@@ -82,7 +82,7 @@ export class DashboardView implements View {
         });
         
         cycleContainer.appendChild(createElement('span', {
-            className: 'text-slate-600 dark:text-slate-300 font-medium'
+            className: 'text-slate-600 font-medium'
         }, t('metronome.cyclesLabel')));
         
         cycleContainer.appendChild(createElement('div', {
@@ -116,7 +116,7 @@ export class DashboardView implements View {
             className: 'w-full max-w-md mb-4'
         });
         bpmSliderContainer.appendChild(createElement('label', {
-            className: 'block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2'
+            className: 'block text-sm font-medium text-slate-700 mb-2'
         }, t('metronome.tempoLabel')));
         
         const sliderWrapper = createElement('div', { className: 'relative' });
@@ -124,7 +124,7 @@ export class DashboardView implements View {
         const bpmSlider = createElement('input', {
             type: 'range',
             id: 'bpmSlider',
-            min: CONFIG.METRONOME.MIN_BPM.toString(),
+            min: CONFIG.METRONOME.SLIDER_MIN_BPM.toString(),
             max: CONFIG.METRONOME.MAX_BPM.toString(),
             value: CONFIG.METRONOME.DEFAULT_BPM.toString(),
             className: 'w-full'
@@ -135,7 +135,7 @@ export class DashboardView implements View {
         const marks = createElement('div', { className: 'bpm-marks' });
         const commonBPMs = CONFIG.BPM_MARKS;
         commonBPMs.forEach(bpm => {
-            const position = ((bpm - CONFIG.METRONOME.MIN_BPM) / (CONFIG.METRONOME.MAX_BPM - CONFIG.METRONOME.MIN_BPM)) * 100;
+            const position = ((bpm - CONFIG.METRONOME.SLIDER_MIN_BPM) / (CONFIG.METRONOME.MAX_BPM - CONFIG.METRONOME.SLIDER_MIN_BPM)) * 100;
             const mark = createElement('div', {
                 className: 'bpm-mark',
                 style: { left: `${position}%` }
@@ -155,7 +155,7 @@ export class DashboardView implements View {
         });
         beatsSelectContainer.appendChild(createElement('label', {
             for: 'beatsSelect',
-            className: 'block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2'
+            className: 'block text-sm font-medium text-slate-700 mb-2'
         }, t('metronome.beatsLabel')));
         
         const beatsSelect = createElement('select', {
@@ -221,13 +221,13 @@ export class DashboardView implements View {
         const card = createElement('div', { className: 'card p-6' });
         
         card.appendChild(createElement('h3', {
-            className: 'text-xl font-semibold text-slate-800 dark:text-slate-100 mb-4'
+            className: 'text-xl font-semibold text-slate-800 mb-4'
         }, t('metronome.lehrasTitle')));
         
         const selectContainer = createElement('div', { className: 'mb-4' });
         selectContainer.appendChild(createElement('label', {
             for: 'lehraSelect',
-            className: 'block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2'
+            className: 'block text-sm font-medium text-slate-700 mb-2'
         }, t('metronome.lehrasSelect')));
         
         const select = createElement('select', {

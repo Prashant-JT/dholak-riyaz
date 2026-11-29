@@ -4,11 +4,10 @@
 
 import { createElement, escapeHtml, variationLabel } from '../../core/utils.js';
 import { t, tArray } from '../../i18n/index.js';
-import { TAALS } from '../../data/taals/index.js';
 import type { UserStats, SupabaseSession, SupabaseBlock, ReviewStore } from './statsTypes.js';
 import { gcDateStr } from './statsData.js';
 import { TAAL_META, DEFAULT_TAAL_META } from './medals.js';
-import { ACTIVE_TAAL_IDS } from './statsData.js';
+import { taalIdFromName } from '../../data/taals/lookup.js';
 import { cardEl, cardTitle } from './statsKPIs.js';
 import { effectiveSecs } from './statsData.js';
 import { CONFIG } from '../../core/config.js';
@@ -147,7 +146,7 @@ export function buildHistoryHTML(sessions: SupabaseSession[], monthNames: string
 
     const tagCls = (name: string) => {
         if (name === 'Warm Up' || name === 'Pickup') return 'stats-tag--slate';
-        const match = ACTIVE_TAAL_IDS.find(id => TAALS[id].name.startsWith(name));
+        const match = taalIdFromName(name);
         return (match ? TAAL_META[match] : undefined)?.tagCls ?? DEFAULT_TAAL_META.tagCls;
     };
 

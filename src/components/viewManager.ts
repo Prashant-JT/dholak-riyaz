@@ -64,7 +64,7 @@ export class ViewManager {
         this.views.set(CONFIG.VIEWS.GLOSARIO,   new GlosarioView());
         this.views.set(CONFIG.VIEWS.KAYDAS,     new KaydasView());
         this.views.set(CONFIG.VIEWS.SONGS,      new SongsView());
-        this.views.set('fillers',               new FillersView());
+        this.views.set(CONFIG.VIEWS.FILLERS,    new FillersView());
 
         // Taal views — generated automatically from NAVIGATION
         CONFIG.NAVIGATION

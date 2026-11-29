@@ -5,11 +5,11 @@
 
 import { createElement, variationLabel, MAIN_PATTERN_NAME, lehrasForTaal, fillLehraSelect, parseBpm } from '../../core/utils.js';
 import { TAALS } from '../../data/taals/index.js';
+import { CONFIG } from '../../core/config.js';
+import { ACTIVE_TAAL_IDS, songsForTaal } from '../../data/taals/lookup.js';
 import { KAYDAS } from '../../data/kaydas.js';
 import { LEHRAS } from '../../data/lehras.js';
-import { SONGS } from '../../data/songs.js';
 import { FILLERS } from '../../data/fillers.js';
-import { CONFIG } from '../../core/config.js';
 import { t } from '../../i18n/index.js';
 import type { SessionBlock } from '../../types.js';
 import {
@@ -19,15 +19,8 @@ import {
     type SavedTemplate,
 } from './wizardDraft.js';
 
-// Active taal IDs: those listed in NAVIGATION that also exist in TAALS
-const activeTaals: string[] = CONFIG.NAVIGATION
-    .map(item => item.id)
-    .filter(id => id in TAALS);
-
-// Map taalId → first word of name (used to filter songs by taal)
-const TAAL_SONG_PREFIXES: Record<string, string> = Object.fromEntries(
-    activeTaals.map(id => [id, TAALS[id].name.split(' ')[0]])
-);
+// Taals offered in Riyaz: the active ones (menu order)
+const activeTaals: string[] = ACTIVE_TAAL_IDS;
 
 export interface Step1Callbacks {
     onStart:    (blocks: SessionBlock[]) => void;
@@ -570,7 +563,7 @@ function createPracticeBlockForm(existingBlocks: SessionBlock[], cb: Step1Callba
     const bpmRow = createElement('div', { className: 'session-form-field' });
     bpmRow.appendChild(createElement('label', {}, t('step1.bpmLabel')));
     const bpmInput = createElement('input', {
-        type: 'number', min: '40', max: '400', value: '120', className: 'w-full'
+        type: 'number', min: String(CONFIG.METRONOME.MIN_BPM), max: String(CONFIG.METRONOME.MAX_BPM), value: String(CONFIG.METRONOME.DEFAULT_BPM), className: 'w-full'
     }) as HTMLInputElement;
     bpmRow.appendChild(bpmInput);
     wrapper.appendChild(bpmRow);
@@ -590,9 +583,7 @@ function createPracticeBlockForm(existingBlocks: SessionBlock[], cb: Step1Callba
             subSelectorContainer.appendChild(searchInput);
 
             const sel = createElement('select', { className: 'w-full', 'data-sub-select': 'song' }) as HTMLSelectElement;
-            const allSongs = SONGS.filter(s => s.taal.toLowerCase().startsWith(
-                TAAL_SONG_PREFIXES[taalSelect.value]?.toLowerCase() ?? ''
-            ));
+            const allSongs = songsForTaal(taalSelect.value);
 
             const rebuildOptions = (query: string) => {
                 sel.innerHTML = '';

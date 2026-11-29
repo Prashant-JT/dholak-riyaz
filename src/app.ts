@@ -177,7 +177,7 @@ class Application {
 
             const current = parseInt(slider.value);
             const next = Math.min(CONFIG.METRONOME.MAX_BPM,
-                         Math.max(CONFIG.METRONOME.MIN_BPM, current + delta));
+                         Math.max(CONFIG.METRONOME.SLIDER_MIN_BPM, current + delta));
             slider.value = next.toString();
             display.textContent = next.toString();
             this.metronome.setBPM(next);

@@ -51,11 +51,13 @@ This document establishes the standards and best practices that ALL AI agents mu
   ```typescript
   // ❌ Breaks dark mode
   className: 'bg-white rounded-xl p-6 border-2 border-slate-200'
-  className: 'text-slate-800 font-bold'
   className: 'bg-white' // on a select
-  
-  // ✅ If using pure Tailwind, ALWAYS add dark variant:
-  className: 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100'
+
+  // ❌ Does nothing — Tailwind is not loaded, so `dark:` variants are never defined
+  className: 'text-slate-800 dark:text-slate-100'
+
+  // ✅ The `text-slate-*` utilities in styles.css already map to theme variables
+  className: 'text-slate-800 font-bold'
   ```
 - **Available global CSS classes** (defined in `css/styles.css`):
   | Class | Usage |
@@ -100,7 +102,8 @@ Dholak/
 │   │   ├── songs.ts
 │   │   ├── defaultTemplates.ts
 │   │   └── taals/
-│   │       ├── index.ts
+│   │       ├── index.ts       # TAALS object (key = taal id)
+│   │       ├── lookup.ts      # ACTIVE_TAAL_IDS, blockTaalId(), taalIdFromName(), songsForTaal()
 │   │       ├── dadra.ts
 │   │       ├── rupak.ts
 │   │       ├── keherwa.ts
@@ -152,13 +155,19 @@ Dholak/
 │           ├── recordingDraft.ts   # IndexedDB cache of block recordings until the session is saved
 │           ├── recordingZone.ts    # Per-block recorder UI (record, preview, keep, download)
 │           ├── blockNote.ts        # Per-block comment field (step 2 and step 3)
+│           ├── formatTime.ts       # mm:ss formatting shared by step 2, step 3 and recordings
 │           ├── wizardStep1.ts
 │           ├── wizardStep2.ts
 │           └── wizardStep3.ts
+├── tests/                  # Vitest + happy-dom (conformance.test.ts enforces this document)
+├── scripts/                # backup.mjs (weekly Supabase backup) + SQL run by hand in Supabase
+├── docs/superpowers/       # Design specs and implementation plans
 ├── dist/                   # Compiled JavaScript (GENERATED)
 ├── css/
 │   └── styles.css         # Full styles
 ├── index.html             # Minimal HTML
+├── server.js              # Local static server (npm run serve)
+├── vitest.config.ts       # Test config
 ├── tsconfig.json          # TypeScript config
 ├── package.json           # Dependencies
 └── README.md              # User documentation
@@ -328,22 +337,22 @@ npm run build
 
 ## ✅ Checklist: Adding a New Taal (MANDATORY)
 
-Every time a new taal is added or activated, these **7 files/locations must be touched**. Missing any one of them causes the taal not to appear, have no visual dividers, or not show up correctly in statistics:
+Every time a new taal is added or activated, these **5 locations must be touched**:
 
 | # | File | What to add |
 |---|---|---|
 | 1 | `src/data/taals/<name>.ts` | Create the file with the full taal definition. **Split `rows` into sub-arrays per vibhag** (see "Data Conventions: Taal `rows`") |
-| 2 | `src/data/taals/index.ts` | Import + entry in the `TAALS` object |
-| 3 | `src/core/config.ts` | Field in `VIEWS` + item in `NAVIGATION` array (**ordered by beats ascending**) |
-| 4 | `src/types.ts` | Field in `ViewsConfig` interface |
-| 5 | `src/core/utils.ts` → `VIBHAG_DIVIDERS` | Entry `beats: [matraAfterWhichDividerAppears]` for orange vertical lines on desktop |
-| 6 | *(automatic)* `src/views/taals.ts` → `getVibhagStructure()` | Nothing to add — mobile grouping is derived from the `VIBHAG_DIVIDERS` entry of step 5 |
-| 7 | `src/views/stats/medals.ts` → `TAAL_META` | Entry with medal emoji and CSS colour class (`stats-tag--orange/blue/purple/teal/amber`) — **ALWAYS mandatory**. Also add the taal to `DONUT_COLOR_MAP` in `statsCharts.ts` |
+| 2 | `src/data/taals/index.ts` | Import + entry in the `TAALS` object. **The key is the taal id** (e.g. `jhaptal`) |
+| 3 | `src/core/config.ts` → `NAVIGATION` | Item `{ id: '<taal id>', label }` (**ordered by beats ascending**). This is what activates the taal everywhere |
+| 4 | `src/core/utils.ts` → `VIBHAG_DIVIDERS` | Entry `beats: [matraAfterWhichDividerAppears]` (desktop dividers and mobile vibhag grouping) |
+| 5 | `src/views/stats/medals.ts` → `TAAL_META` **and** `src/views/stats/statsCharts.ts` → `TAAL_COLOR_MAP` | Medal emoji + tag class (`stats-tag--orange/blue/purple/teal/amber`), and a donut/chart colour. Both keyed by **taal id** |
 
 > ✅ **Automatic** — nothing else needs to be touched:
-> - `src/components/viewManager.ts`: registers TaalViews dynamically from `CONFIG.NAVIGATION`
-> - Riyaz practice blocks (`wizardStep1.ts`, `wizardStep2.ts`): derive active taals from `CONFIG.NAVIGATION` (an inactive taal such as Jhaptal never appears in Riyaz)
-> - Statistics (`stats/medals.ts`): "First X" badges and "Polyrhythmic" badge are generated dynamically from `ACTIVE_TAAL_IDS`
+> - `src/components/viewManager.ts` registers a TaalView for every `NAVIGATION` id that exists in `TAALS`
+> - `src/data/taals/lookup.ts` → `ACTIVE_TAAL_IDS` (taals in `NAVIGATION`): drives Riyaz practice blocks, "First X" medals and the "all active taals" medal. An inactive taal such as Jhaptal never appears in Riyaz
+> - Mobile vibhag grouping (`getVibhagStructure()` in `taals.ts`) is derived from `VIBHAG_DIVIDERS`
+
+> ⚠️ **Taal identity:** sessions store `taal_id` (since v2.6.1) and `taal_name` (display name at save time). Always match a saved block to a taal with `blockTaalId()` from `src/data/taals/lookup.ts` — never compare `taal_name` strings. Older rows only have `taal_name`; `blockTaalId()` falls back to it, so renaming a taal's `name` is safe.
 
 ---
 
@@ -631,7 +640,7 @@ Before considering a task complete, verify:
 
 - [ ] ✅ All `.ts` files compile without errors
 - [ ] ✅ `npm run build` runs successfully
-- [ ] ✅ `npm test` passes — all tests green (492 at v2.6.0)
+- [ ] ✅ `npm test` passes — all tests green (508 at v2.6.0+). Includes `tests/conformance.test.ts`, which fails on new inline styles, new `any`, `dark:` classes or files over the size budget — fix the code, and **lower** its baseline when you remove a violation (never raise it)
 - [ ] ✅ `dist/` folder exists with `.js` files
 - [ ] ✅ `index.html` loads `dist/app.js`
 - [ ] ✅ CSS has all required classes
@@ -711,7 +720,7 @@ Before considering a task complete, verify:
    // ✅ CORRECT — dynamic
    Object.values(KAYDAS).forEach(kayda => renderKayda(kayda));
    ```
-10. **When adding a new Taal, update ALL 7 files in the checklist** — See the "✅ Checklist: Adding a New Taal" section. In particular, do not forget `viewManager.ts` (without this the view won't load) and both `wizardStep*.ts` files (without this the taal won't appear in Riyaz practice blocks).
+10. **When adding a new Taal, update ALL 5 locations in the checklist** — See the "✅ Checklist: Adding a New Taal" section. `viewManager.ts` and the Riyaz wizard pick the taal up automatically from `NAVIGATION`.
 11. **NEVER hardcode UI strings** — Every user-visible string must go through `t()` or `tArray()`. No string literals in view files. See the i18n section below.
 
 ---
@@ -830,6 +839,6 @@ If you find inconsistencies in this document or in the code, document them here 
 
 ---
 
-**Version**: 1.7.0
+**Version**: 1.8.0
 **Last updated**: 2026-11-29
 **Maintainer**: Bob (AI Assistant)

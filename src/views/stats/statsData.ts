@@ -4,7 +4,6 @@
  */
 
 import { db } from '../../core/supabase.js';
-import { TAALS } from '../../data/taals/index.js';
 import { CONFIG } from '../../core/config.js';
 import { escapeHtml } from '../../core/utils.js';
 import { t, tArray } from '../../i18n/index.js';
@@ -12,9 +11,7 @@ import type { SupabaseSession, UserStats } from './statsTypes.js';
 
 // ── Active taal IDs ───────────────────────────────────────────────────────────
 
-export const ACTIVE_TAAL_IDS: string[] = CONFIG.NAVIGATION
-    .map(item => item.id)
-    .filter(id => id in TAALS);
+export { ACTIVE_TAAL_IDS } from '../../data/taals/lookup.js';
 
 // ── Timezone helpers (Gran Canaria) ──────────────────────────────────────────
 

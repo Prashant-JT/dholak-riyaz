@@ -38,3 +38,6 @@ package-lock.json
 
 # Supabase SQL run by hand in the dashboard (not used by the app or CI)
 scripts/*.sql
+
+# Test coverage report (npm run test:coverage)
+coverage/

@@ -4,6 +4,7 @@
  * Depends on Chart.js loaded globally from CDN.
  */
 
+import { taalIdFromName } from '../../data/taals/lookup.js';
 import { t, tArray } from '../../i18n/index.js';
 import type { UserStats, SupabaseSession } from './statsTypes.js';
 import { gcDateStr, effectiveSecs } from './statsData.js';
@@ -29,29 +30,44 @@ export const C = {
     card:    () => getComputedStyle(document.documentElement).getPropertyValue('--card-bg').trim()       || '#ffffff',
 };
 
-// Fixed colour map per known category — guarantees maximum contrast between segments.
-const DONUT_COLOR_MAP: Record<string, string> = {
-    'Warm Up':         '#f97316', // orange
-    'Pickups':         '#ec4899', // pink
-    'Keherwa Taal':    '#14b8a6', // teal
-    'Dadra Taal':      '#3b82f6', // blue
-    'Deepchandi Taal': '#8b5cf6', // purple
-    'Rupak Taal':      '#f59e0b', // amber
-    'Teental Taal':    '#10b981', // emerald
-    'Ektal Taal':      '#ef4444', // red
-    'Jhaptal Taal':    '#6366f1', // indigo
-    'Addha Taal':      '#84cc16', // lime
+// Fixed colour per taal id — guarantees maximum contrast between segments.
+// Keyed by id, not name: the display name of a taal can change.
+const TAAL_COLOR_MAP: Record<string, string> = {
+    keherwa:    '#14b8a6', // teal
+    dadra:      '#3b82f6', // blue
+    deepchandi: '#8b5cf6', // purple
+    rupak:      '#f59e0b', // amber
+    teental:    '#10b981', // emerald
+    ektal:      '#ef4444', // red
+    jhaptal:    '#6366f1', // indigo
+    addha:      '#84cc16', // lime
+};
+
+// Non-taal donut segments
+const CATEGORY_COLOR_MAP: Record<string, string> = {
+    'Warm Up': '#f97316', // orange
+    'Pickups': '#ec4899', // pink
 };
 
 // Fallback palette for any unknown category
 const DONUT_FALLBACK = ['#64748b','#a78bfa','#fb923c','#34d399','#f472b6','#60a5fa'];
 
-/** Returns a fixed colour for a donut segment key. Unknown keys get a fallback. */
-export function donutColor(key: string): string {
-    if (key in DONUT_COLOR_MAP) return DONUT_COLOR_MAP[key];
-    // stable fallback by simple char-sum (spread across fallback palette)
+function fallbackColor(key: string): string {
     const idx = key.split('').reduce((s, c) => s + c.charCodeAt(0), 0) % DONUT_FALLBACK.length;
     return DONUT_FALLBACK[idx];
+}
+
+/** Fixed colour of a taal id. */
+export function taalColor(taalId: string): string {
+    return TAAL_COLOR_MAP[taalId] ?? fallbackColor(taalId);
+}
+
+/** Returns a fixed colour for a donut segment key (taal display name or category). */
+export function donutColor(key: string): string {
+    if (key in CATEGORY_COLOR_MAP) return CATEGORY_COLOR_MAP[key];
+    const id = taalIdFromName(key);
+    if (id && id in TAAL_COLOR_MAP) return TAAL_COLOR_MAP[id];
+    return fallbackColor(key);
 }
 
 export const BPM_PALETTE = [

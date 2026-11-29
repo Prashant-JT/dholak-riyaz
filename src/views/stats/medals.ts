@@ -6,7 +6,8 @@
 
 import { TAALS } from '../../data/taals/index.js';
 import { t, tArray } from '../../i18n/index.js';
-import { gcDateStr, gcTodayStr, gcMondayStr, currentWeekStreak, effectiveSecs, ACTIVE_TAAL_IDS } from './statsData.js';
+import { gcDateStr, gcTodayStr, gcMondayStr, currentWeekStreak, effectiveSecs } from './statsData.js';
+import { ACTIVE_TAAL_IDS, blockTaalId } from '../../data/taals/lookup.js';
 import type { SupabaseSession, Medal, RecordingReview } from './statsTypes.js';
 import { computeRecordingMedalData, REC_ARCHIVE_GOAL, MENTOR_GOAL } from './medalsRecordings.js';
 
@@ -69,15 +70,14 @@ export function computeMedals(
         if (curWStreak > maxWeekStreak) maxWeekStreak = curWStreak;
     }
 
-    const taalsSet = new Set(sorted.flatMap(s => s.blocks.filter(b => b.type === 'practice' && b.taal_name).map(b => b.taal_name!)));
-    const ALL_ACTIVE_TAAL_NAMES = ACTIVE_TAAL_IDS.map(id => TAALS[id].name);
-    const hasAllActive = ALL_ACTIVE_TAAL_NAMES.every(tn => taalsSet.has(tn));
+    // Taals are matched by id (taal_id, or the stored name for rows saved before it existed)
+    const taalIdsOf = (s: SupabaseSession): string[] =>
+        s.blocks.map(b => blockTaalId(b)).filter((id): id is string => id !== undefined);
+    const taalsSet = new Set(sorted.flatMap(taalIdsOf));
+    const hasAllActive = ACTIVE_TAAL_IDS.every(id => taalsSet.has(id));
     const firstSessionByTaal: Record<string, string | undefined> = {};
     ACTIVE_TAAL_IDS.forEach(id => {
-        const taalName = TAALS[id].name;
-        firstSessionByTaal[id] = sorted.find(s =>
-            s.blocks.some(b => b.type === 'practice' && b.taal_name === taalName)
-        )?.saved_at;
+        firstSessionByTaal[id] = sorted.find(s => taalIdsOf(s).includes(id))?.saved_at;
     });
 
     const songSessions = sorted.filter(s => s.blocks.some(b => b.support_type === 'song'));
@@ -100,8 +100,8 @@ export function computeMedals(
     const bpm120Session    = sorted.find(s => s.blocks.some(b => (b.bpm_end ?? 0) >= 120))?.saved_at;
     const bpm180Session    = sorted.find(s => s.blocks.some(b => (b.bpm_end ?? 0) >= 180))?.saved_at;
     const bpm60Session     = sorted.find(s => s.blocks.some(b => b.support_type === 'metronome' && (b.bpm_start ?? 0) <= 60))?.saved_at;
-    const explorer3Session = (() => { const seen = new Set<string>(); for (const s of sorted) { s.blocks.forEach(b => { if (b.type==='practice'&&b.taal_name) seen.add(b.taal_name); }); if (seen.size >= 3) return s.saved_at; } return undefined; })();
-    const allActiveSession = (() => { const seen = new Set<string>(); for (const s of sorted) { s.blocks.forEach(b => { if (b.type==='practice'&&b.taal_name) seen.add(b.taal_name); }); if (ALL_ACTIVE_TAAL_NAMES.every(tn => seen.has(tn))) return s.saved_at; } return undefined; })();
+    const explorer3Session = (() => { const seen = new Set<string>(); for (const s of sorted) { taalIdsOf(s).forEach(id => seen.add(id)); if (seen.size >= 3) return s.saved_at; } return undefined; })();
+    const allActiveSession = (() => { const seen = new Set<string>(); for (const s of sorted) { taalIdsOf(s).forEach(id => seen.add(id)); if (ACTIVE_TAAL_IDS.every(id => seen.has(id))) return s.saved_at; } return undefined; })();
     const song5Session     = (() => { let c=0; for (const s of sorted) { if (s.blocks.some(b=>b.support_type==='song')) { c++; if (c>=5) return s.saved_at; } } return undefined; })();
     const session5At       = sorted[4]?.saved_at;
     const session10At      = sorted[9]?.saved_at;
@@ -210,8 +210,8 @@ export function computeMedals(
         mk('allActive', '🌐', t('stats.medalAllActive.name'),
             `${t('stats.medalAllActive.desc')}: ${ACTIVE_TAAL_IDS.map(id => TAALS[id].name.split(' ')[0]).join(', ')}`,
             hasAllActive, allActiveSession,
-            t('stats.medalProgTaals', ALL_ACTIVE_TAAL_NAMES.filter(tn => taalsSet.has(tn)).length, ALL_ACTIVE_TAAL_NAMES.length),
-            Math.min(100, Math.round((ALL_ACTIVE_TAAL_NAMES.filter(tn => taalsSet.has(tn)).length / ALL_ACTIVE_TAAL_NAMES.length) * 100))),
+            t('stats.medalProgTaals', ACTIVE_TAAL_IDS.filter(id => taalsSet.has(id)).length, ACTIVE_TAAL_IDS.length),
+            Math.min(100, Math.round((ACTIVE_TAAL_IDS.filter(id => taalsSet.has(id)).length / ACTIVE_TAAL_IDS.length) * 100))),
         mk('songs5',    '🎵', t('stats.medalSongs5.name'),    t('stats.medalSongs5.desc'),    songSessions.length >= 5, song5Session,
             t('stats.medalProgSessions', songSessions.length, 5), Math.min(100, Math.round((songSessions.length / 5) * 100))),
         mk('rec1',      '🎙️', t('stats.medalRec1.name'),      t('stats.medalRec1.desc'),      rec.takes >= 1, rec.firstTakeAt),

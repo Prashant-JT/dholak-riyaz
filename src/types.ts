@@ -136,7 +136,8 @@ export interface Filler {
 // ── CONFIG TYPES ─────────────────────────────────────────────────────────────
 
 export interface MetronomeConfig {
-    MIN_BPM: number;
+    MIN_BPM: number;          // lowest tempo anywhere (engine, Riyaz blocks, shared links)
+    SLIDER_MIN_BPM: number;   // lowest tempo on the dashboard slider
     MAX_BPM: number;
     DEFAULT_BPM: number;
     SCHEDULE_AHEAD_TIME: number;
@@ -149,14 +150,8 @@ export interface MetronomeConfig {
 export interface ViewsConfig {
     DASHBOARD: string;
     GLOSARIO: string;
-    KEHERWA: string;
-    DADRA: string;
-    RUPAK: string;
-    DEEPCHANDI: string;
-    ADDHA: string;
-    TEENTAL: string;
-    EKTAL: string;
     KAYDAS: string;
+    FILLERS: string;
     SONGS: string;
     RIYAZ: string;
     STATS: string;

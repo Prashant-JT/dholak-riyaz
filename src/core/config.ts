@@ -7,7 +7,8 @@ import type { AppConfig } from '../types';
 
 export const CONFIG: AppConfig = {
     METRONOME: {
-        MIN_BPM: 60,
+        MIN_BPM: 40,
+        SLIDER_MIN_BPM: 60,
         MAX_BPM: 400,
         DEFAULT_BPM: 120,
         SCHEDULE_AHEAD_TIME: 0.1,
@@ -17,17 +18,12 @@ export const CONFIG: AppConfig = {
         CLICK_VOLUME: 0.3
     },
     
+    // Fixed (non-taal) views. Taal views are registered from NAVIGATION ids.
     VIEWS: {
         DASHBOARD: 'dashboard',
         GLOSARIO: 'glosario',
-        KEHERWA: 'keherwa',
-        DADRA: 'dadra',
-        RUPAK: 'rupak',
-        DEEPCHANDI: 'deepchandi',
-        ADDHA: 'addha',
-        TEENTAL: 'teental',
-        EKTAL: 'ektal',
         KAYDAS: 'kaydas',
+        FILLERS: 'fillers',
         SONGS: 'songs',
         RIYAZ: 'riyaz',
         STATS: 'stats'

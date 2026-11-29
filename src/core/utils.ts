@@ -4,6 +4,7 @@
  */
 
 import { t } from '../i18n/index.js';
+import { CONFIG } from './config.js';
 import { LEHRAS, LEHRA_SHARED_TAALS } from '../data/lehras.js';
 import { TAALS } from '../data/taals/index.js';
 import type { ElementAttributes, Lehra } from '../types';
@@ -15,11 +16,11 @@ import type { ElementAttributes, Lehra } from '../types';
  * @param content - Element content
  * @returns Created HTML element
  */
-/** BPM typed by the user or read from a shared link, clamped to 40–400; `fallback` if not a number. */
+/** BPM typed by the user or read from a shared link, clamped to CONFIG.METRONOME; `fallback` if not a number. */
 export function parseBpm(value: string | number | undefined, fallback: number): number {
     const n = typeof value === 'number' ? value : parseInt(value ?? '', 10);
     if (!Number.isFinite(n)) return fallback;
-    return Math.min(400, Math.max(40, Math.round(n)));
+    return Math.min(CONFIG.METRONOME.MAX_BPM, Math.max(CONFIG.METRONOME.MIN_BPM, Math.round(n)));
 }
 
 /** Same breakpoint as the `@media (max-width: 768px)` rules in css/styles.css. */

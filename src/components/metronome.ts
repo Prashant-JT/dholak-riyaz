@@ -8,10 +8,10 @@ import { CONFIG } from '../core/config.js';
 type AudioContextCtor = typeof AudioContext;
 
 /**
- * Tempo range the engine accepts. Riyaz blocks allow 40 BPM (slow warm-ups), below the
- * dashboard slider's 60. A non-positive tempo would make the scheduler loop forever.
+ * Tempo range the engine accepts (CONFIG.METRONOME). A non-positive tempo would make
+ * the scheduler loop forever, so every setBPM() is clamped to it.
  */
-export const ENGINE_MIN_BPM = 40;
+export const ENGINE_MIN_BPM = CONFIG.METRONOME.MIN_BPM;
 export const ENGINE_MAX_BPM = CONFIG.METRONOME.MAX_BPM;
 
 let sharedAudioContext: AudioContext | null = null;

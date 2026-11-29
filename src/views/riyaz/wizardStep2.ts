@@ -6,11 +6,11 @@
 
 import { createElement, applyBolIndicators, bolsHaveIndicators, createBolIndicatorsLegend, chunkArray, VIBHAG_DIVIDERS, MAIN_PATTERN_NAME, variationLabel, lehrasForTaal, fillLehraSelect, isMobileLayout, parseBpm } from '../../core/utils.js';
 import { TAALS } from '../../data/taals/index.js';
+import { CONFIG } from '../../core/config.js';
+import { ACTIVE_TAAL_IDS, songsForTaal } from '../../data/taals/lookup.js';
 import { KAYDAS } from '../../data/kaydas.js';
 import { LEHRAS } from '../../data/lehras.js';
-import { SONGS } from '../../data/songs.js';
 import { FILLERS } from '../../data/fillers.js';
-import { CONFIG } from '../../core/config.js';
 import { MetronomeEngine } from '../../components/metronome.js';
 import { t } from '../../i18n/index.js';
 import type { SessionBlock, SessionState, Matra } from '../../types.js';
@@ -18,18 +18,12 @@ import { saveSessionDraft } from './wizardDraft.js';
 import { renderRecordingZone, releaseRecorders } from './recordingZone.js';
 import { renderBlockNote } from './blockNote.js';
 import { keepScreenOn } from '../../core/wakeLock.js';
+import { formatTime } from './formatTime.js';
 
 export { releaseRecorders } from './recordingZone.js';
 
-// Active taal IDs: those listed in NAVIGATION that also exist in TAALS
-const activeTaals: string[] = CONFIG.NAVIGATION
-    .map(item => item.id)
-    .filter(id => id in TAALS);
-
-// Map taalId → first word of name (used to filter songs by taal)
-const TAAL_SONG_PREFIXES: Record<string, string> = Object.fromEntries(
-    activeTaals.map(id => [id, TAALS[id].name.split(' ')[0]])
-);
+// Taals offered in Riyaz: the active ones (menu order)
+const activeTaals: string[] = ACTIVE_TAAL_IDS;
 
 export interface Step2State {
     metronome:      MetronomeEngine | null;
@@ -361,13 +355,13 @@ export function buildMetronomeUI(
     let currentBpm = initialBpm;
 
     minusBtn.addEventListener('click', () => {
-        currentBpm = Math.max(40, currentBpm - 5);
+        currentBpm = parseBpm(currentBpm - 5, currentBpm);
         cb.getState().metronome?.setBPM(currentBpm);
         bpmDisplay.textContent = `${currentBpm} BPM`;
         if (block) block.bpmEnd = currentBpm;
     });
     plusBtn.addEventListener('click', () => {
-        currentBpm = Math.min(400, currentBpm + 5);
+        currentBpm = parseBpm(currentBpm + 5, currentBpm);
         cb.getState().metronome?.setBPM(currentBpm);
         bpmDisplay.textContent = `${currentBpm} BPM`;
         if (block) block.bpmEnd = currentBpm;
@@ -600,11 +594,7 @@ export function stopMetronome(cb: Step2Callbacks): void {
     }
 }
 
-export function formatTime(totalSecs: number): string {
-    const m = Math.floor(totalSecs / 60).toString().padStart(2, '0');
-    const s = (totalSecs % 60).toString().padStart(2, '0');
-    return `${m}:${s}`;
-}
+export { formatTime } from './formatTime.js';
 
 function toEmbedUrl(url: string): string {
     const watchMatch  = url.match(/youtube\.com\/watch\?v=([\w-]+)/);
@@ -782,7 +772,7 @@ function renderEditPanel(
     const bpmRow = createElement('div', { className: 'session-form-field' });
     bpmRow.appendChild(createElement('label', {}, t('step1.bpmLabel')));
     const bpmInput = createElement('input', {
-        type: 'number', min: '40', max: '400',
+        type: 'number', min: String(CONFIG.METRONOME.MIN_BPM), max: String(CONFIG.METRONOME.MAX_BPM),
         value: String(block.bpmStart ?? 120), className: 'w-full'
     }) as HTMLInputElement;
     bpmRow.appendChild(bpmInput);
@@ -803,9 +793,7 @@ function renderEditPanel(
             subContainer.appendChild(searchInput);
 
             const sel = createElement('select', { className: 'w-full', 'data-sub-select': 'song' }) as HTMLSelectElement;
-            const allSongs = SONGS.filter(s => s.taal.toLowerCase().startsWith(
-                TAAL_SONG_PREFIXES[taalSelect.value]?.toLowerCase() ?? ''
-            ));
+            const allSongs = songsForTaal(taalSelect.value);
             const selectedUrl = currentUrl ?? block.supportUrl;
 
             const customWrap = createElement('div', { className: 'session-custom-song' });

@@ -14,7 +14,8 @@ export interface SupabaseSession {
 
 export interface SupabaseBlock {
     type: 'warmup' | 'practice' | 'pickup';
-    taal_name?: string;
+    taal_id?: string;          // since v2.6.1 — stable key; older rows only have taal_name
+    taal_name?: string;        // display name at save time
     variation_name?: string;
     kayda_name?: string;
     support_type?: string;

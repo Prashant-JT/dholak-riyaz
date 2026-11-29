@@ -214,7 +214,7 @@ git push
 # GitHub Actions runs tests + compiles + deploys automatically (~2 min)
 ```
 
-To add a **brand-new Taal**, follow the 7-step checklist in `AGENTS.md`.
+To add a **brand-new Taal**, follow the 5-step checklist in `AGENTS.md`.
 
 ---
 

@@ -17,7 +17,7 @@ import {
 
 /** Chunk length while recording: at most this much audio is lost if the page dies. */
 const CHECKPOINT_MS = 5000;
-import { formatTime } from './wizardStep2.js';
+import { formatTime } from './formatTime.js';
 
 export const TAKE_LABEL_MAX = 80;
 

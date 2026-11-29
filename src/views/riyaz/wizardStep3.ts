@@ -8,8 +8,9 @@ import { createElement, variationLabel } from '../../core/utils.js';
 import { db } from '../../core/supabase.js';
 import { t } from '../../i18n/index.js';
 import type { SessionBlock, SessionState } from '../../types.js';
+import type { SupabaseBlock } from '../stats/statsTypes.js';
 import { clearSessionDraft } from './wizardDraft.js';
-import { formatTime } from './wizardStep2.js';
+import { formatTime } from './formatTime.js';
 import { listTakes, flushRecordings } from './recordingDraft.js';
 import { renderBlockNote, BLOCK_NOTE_MAX } from './blockNote.js';
 import { TAKE_LABEL_MAX } from './recordingZone.js';
@@ -20,6 +21,32 @@ import { verifyPassword } from '../../core/auth.js';
 /** SHA-256 via the native Web Crypto API */
 export interface Step3Callbacks {
     onNewSession: () => void;   // goes back to step 1
+}
+
+// ── DB row for one block ─────────────────────────────────────────────────────
+
+/**
+ * Maps a session block to the JSON stored in sessions.blocks (the DB contract).
+ * taal_id is the stable key; taal_name is kept for display and for older readers.
+ */
+export function toSessionBlock(b: SessionBlock, recordings: { path: string; label?: string }[] | undefined): SupabaseBlock {
+    return {
+        type:             b.type,
+        taal_id:          b.type === 'practice' ? b.taalId : undefined,
+        taal_name:        b.taalName,
+        variation_name:   b.variationName,
+        kayda_name:       b.kaydaName,
+        support_type:     b.supportType,
+        support_ref:      b.supportRef,
+        bpm_start:        b.bpmStart,
+        bpm_end:          b.bpmEnd,
+        duration_secs:    b.durationSecs,
+        cycles_completed: b.cyclesCompleted,
+        pickup_name:      b.pickupName,
+        pickup_taal:      b.pickupTaalCategory,
+        recordings:       recordings && recordings.length > 0 ? recordings : undefined,
+        note:             b.note?.trim().slice(0, BLOCK_NOTE_MAX) || undefined,
+    };
 }
 
 // ── Entry point ──────────────────────────────────────────────────────────────
@@ -341,22 +368,7 @@ function showSaveModal(
             confirmBtn.textContent = t('step3.saveModalSaving');
         }
 
-        const blocksMapped = blocks.map(b => ({
-            type:             b.type,
-            taal_name:        b.taalName,
-            variation_name:   b.variationName,
-            kayda_name:       b.kaydaName,
-            support_type:     b.supportType,
-            support_ref:      b.supportRef,
-            bpm_start:        b.bpmStart,
-            bpm_end:          b.bpmEnd,
-            duration_secs:    b.durationSecs,
-            cycles_completed: b.cyclesCompleted,
-            pickup_name:      b.pickupName,
-            pickup_taal:      b.pickupTaalCategory,
-            recordings:       skipRecordings ? undefined : recordingsFor(b.id),
-            note:             b.note?.trim().slice(0, BLOCK_NOTE_MAX) || undefined,
-        }));
+        const blocksMapped = blocks.map(b => toSessionBlock(b, skipRecordings ? undefined : recordingsFor(b.id)));
 
         function recordingsFor(blockId: string): { path: string; label?: string }[] | undefined {
             const list = (takesByBlock.get(blockId) ?? [])

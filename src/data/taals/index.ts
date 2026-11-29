@@ -2,7 +2,7 @@
  * TAALS INDEX
  * Combines every taal into a single TaalsData object.
  *
- * To add a taal, follow the 7-step checklist in AGENTS.md.
+ * To add a taal, follow the 5-step checklist in AGENTS.md (key = taal id).
  */
 
 import type { TaalsData } from '../../types';
