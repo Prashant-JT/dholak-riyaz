@@ -13,7 +13,7 @@ export const SONGS: Song[] = [
         title: "Mera Dil Bhi Kitna Pagal Hai",
         artist: "Bollywood",
         taal: "Keherwa (8 beats)",
-        youtubeUrl: "https://www.youtube.com/watch?v=7ElCrwm5IME"
+        youtubeUrl: "https://www.youtube.com/watch?v=RVQsBlI35vw"
     },
     {
         title: "Yeh Dil Ye Pagal Dil Mera",
@@ -31,7 +31,7 @@ export const SONGS: Song[] = [
         title: "Isharon Isharon Men Dil Lenewale",
         artist: "Bollywood",
         taal: "Deepchandi (14 beats)",
-        youtubeUrl: "https://www.youtube.com/watch?v=zNsNuCitZys"
+        youtubeUrl: "https://www.youtube.com/watch?v=77OP58UDlFM"
     },
     {
         title: "Saaiyaan",
@@ -49,7 +49,7 @@ export const SONGS: Song[] = [
         title: "Hasta Hua Noorani",
         artist: "Devocional",
         taal: "Dadra (6 beats)",
-        youtubeUrl: "https://www.youtube.com/watch?v=HqmKfBNDr2g"
+        youtubeUrl: "https://www.youtube.com/watch?v=83eWqtG_obE"
     },
     {
         title: "Dhara Hogi",
@@ -109,7 +109,7 @@ export const SONGS: Song[] = [
         title: "Hey Naam Re Sabse Bada Tera Naam",
         artist: "Devocional",
         taal: "Dadra (6 beats)",
-        youtubeUrl: "https://www.youtube.com/watch?v=UaFTHjUnOao",
+        youtubeUrl: "https://www.youtube.com/watch?v=cV6-R_y9cNg",
         notes: "Después del min 0:50"
     },
     {
@@ -134,7 +134,7 @@ export const SONGS: Song[] = [
         title: "Kuch Toh Log Kahenge",
         artist: "Kishore Kumar",
         taal: "Keherwa (8 beats)",
-        youtubeUrl: "https://www.youtube.com/watch?v=56I2rxRPRLY"
+        youtubeUrl: "https://www.youtube.com/watch?v=X6q7BVZXOUU"
     },
     {
         title: "Naa Kajre Ki Dhar",
@@ -206,7 +206,7 @@ export const SONGS: Song[] = [
         title: "Bahut Pyar Karte Hai",
         artist: "Bollywood",
         taal: "Keherwa (8 beats)",
-        youtubeUrl: "https://youtu.be/rqEjOLu105I?si=DcFYTxAymhlHp2Ot"
+        youtubeUrl: "https://www.youtube.com/watch?v=mwvZM7KMcHM"
     },
     {
         title: "Phero Na Nazar Se Najariya",
@@ -272,7 +272,7 @@ export const SONGS: Song[] = [
         title: "Megha Chhaye Aadhi Raat",
         artist: "Bollywood",
         taal: "Rupak (7 beats)",
-        youtubeUrl: "https://www.youtube.com/watch?v=magUC0KJ1Uo"
+        youtubeUrl: "https://www.youtube.com/watch?v=nYsfcK7AcuM"
     },
     {
         title: "O Basanti Pawan Pagal",
@@ -320,13 +320,13 @@ export const SONGS: Song[] = [
         title: "Aaja Sanam Madhur Chandni Mein Hum",
         artist: "Bollywood",
         taal: "Dadra (6 beats)",
-        youtubeUrl: "https://www.youtube.com/watch?v=msRBZuoerGo"
+        youtubeUrl: "https://www.youtube.com/watch?v=vXyIFan2x0Y"
     },
     {
         title: "Sathiya Bin Tere Dil Mane Na",
         artist: "Bollywood",
         taal: "Keherwa (8 beats)",
-        youtubeUrl: "https://youtu.be/oD0Dtk3YfZ8?si=IzPtmEsfY4e_Ihbj"
+        youtubeUrl: "https://www.youtube.com/watch?v=AHdo6gJKAk8"
     },
     {
         title: "Pakhiyun Akhero Chadiyo",
@@ -344,7 +344,7 @@ export const SONGS: Song[] = [
         title: "Mera Jeevan Kora Kagaz / Dil Mein Ho Tasveer Teri",
         artist: "Bollywood",
         taal: "Deepchandi (14 beats)",
-        youtubeUrl: "https://www.youtube.com/watch?v=vmDWt1skq24"
+        youtubeUrl: "https://www.youtube.com/watch?v=RJAdgU8ddpE"
     },
     {
         title: "Aaj Kal Yaad Kuch Aur Rahata",
@@ -399,7 +399,7 @@ export const SONGS: Song[] = [
         title: "Tere Mere Milan Ki Yeh Raina",
         artist: "Bollywood",
         taal: "Rupak (7 beats)",
-        youtubeUrl: "https://www.youtube.com/watch?v=1Dlr6SG7Vm4"
+        youtubeUrl: "https://www.youtube.com/watch?v=8UX-RhYBnu4"
     },
     {
         title: "Chupke Chupke Raat Din Aansoon Bahana Yaad Hai",
@@ -557,7 +557,7 @@ export const SONGS: Song[] = [
         title: "Koi Sehari Babu",
         artist: "Bollywood",
         taal: "Keherwa (8 beats)",
-        youtubeUrl: "https://www.youtube.com/watch?v=5kYeFWeB9I8"
+        youtubeUrl: "https://www.youtube.com/watch?v=CMiLYcWOpns"
     },
     {
         title: "Ishq Hai",
@@ -575,7 +575,7 @@ export const SONGS: Song[] = [
         title: "Yeh Galiyan Yeh Chaubara",
         artist: "Bollywood",
         taal: "Keherwa (8 beats)",
-        youtubeUrl: "https://www.youtube.com/watch?v=nLjLXgMKgB8"
+        youtubeUrl: "https://www.youtube.com/watch?v=AVw3QixiEpE"
     },
     {
         title: "Pardesi Pardesi",
@@ -636,5 +636,23 @@ export const SONGS: Song[] = [
         artist: "Bollywood",
         taal: "Dadra (6 beats)",
         youtubeUrl: "https://www.youtube.com/watch?v=doPtBhDTpj0"
+    },
+    {
+        title: "Sun Sahiba Sun Pyaar Ki Dhun",
+        artist: "Bollywood",
+        taal: "Keherwa (8 beats)",
+        youtubeUrl: "https://www.youtube.com/watch?v=Wz1VegYh0GM"
+    },
+    {
+        title: "Ek Radha Ek Meera",
+        artist: "Bollywood",
+        taal: "Keherwa (8 beats)",
+        youtubeUrl: "https://www.youtube.com/watch?v=sVuxESeKWjA"
+    },
+    {
+        title: "Shri Ram Janki Baithe Hai Mere Seene Me",
+        artist: "Devocional",
+        taal: "Keherwa (8 beats)",
+        youtubeUrl: "https://www.youtube.com/watch?v=6CBD3NlxaQA"
     }
 ];
