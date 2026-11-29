@@ -114,6 +114,7 @@ Dholak/
 │   │   ├── utils.ts       # createElement (text-safe), escapeHtml, createResourceBox…
 │   │   ├── recordingStorage.ts # Supabase Storage upload + public URLs for recordings
 │   │   ├── auth.ts        # Shared password check (session save, reviewer sign-in)
+│   │   ├── wakeLock.ts    # Keeps the screen on while practising (Screen Wake Lock API)
 │   │   └── supabase.ts
 │   ├── components/        # Reusable components
 │   │   ├── metronome.ts
@@ -630,7 +631,7 @@ Before considering a task complete, verify:
 
 - [ ] ✅ All `.ts` files compile without errors
 - [ ] ✅ `npm run build` runs successfully
-- [ ] ✅ `npm test` passes — all tests green (446 at v2.5.0)
+- [ ] ✅ `npm test` passes — all tests green (492 at v2.6.0)
 - [ ] ✅ `dist/` folder exists with `.js` files
 - [ ] ✅ `index.html` loads `dist/app.js`
 - [ ] ✅ CSS has all required classes
@@ -800,6 +801,7 @@ Bob (AI assistant) is responsible for tracking releases and deciding when to pro
 | `v2.3.0` | 2026-08-11 | Full ES/EN i18n — all views, stats, session wizard; 80 BPM preset; bug fixes |
 | `v2.4.0` | 2026-11-14 | Block recordings and comments saved to session history (Supabase Storage), cross-device playback |
 | `v2.5.0` | 2026-11-19 | Recording reviews (score, reactions, timestamped comments), Supabase space used, recording and 200 medals |
+| `v2.6.0` | 2026-11-29 | Lehras per taal (Dadra lehra, Keherwa uses Teental ones), safer Riyaz sessions (recordings checkpointed, notes kept, share links never wipe a session), screen kept on while practising, mobile fixes |
 
 ### When to propose a new release
 Bob must propose a new GitHub release when **any of these thresholds are reached**:
@@ -828,6 +830,6 @@ If you find inconsistencies in this document or in the code, document them here 
 
 ---
 
-**Version**: 1.6.0
-**Last updated**: 2026-11-19
+**Version**: 1.7.0
+**Last updated**: 2026-11-29
 **Maintainer**: Bob (AI Assistant)
