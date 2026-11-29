@@ -32,8 +32,16 @@ export class MetronomeEngine {
     private currentBeat: number = 0;
     private beatsPerMeasure: number = 6;
     private cycleCount: number = 0;
+    private startTime: number = 0;
     private onBeatCallback: ((beat: number) => void) | null = null;
     private onCycleCallback: ((cycle: number) => void) | null = null;
+    /**
+     * Clicks are scheduled up to SCHEDULE_AHEAD_TIME before they sound. Callbacks are
+     * queued with the audio time of their click and fired once that time is reached,
+     * so the beat lights and cycle counter follow what the user hears.
+     */
+    private pendingNotes: Array<{ time: number; beat: number; cycle: number | null }> = [];
+    private rafID: number | null = null;
     
     /**
      * Initialises the audio context. All engines share one context: a new engine is
@@ -83,13 +91,34 @@ export class MetronomeEngine {
         this.currentBeat = (this.currentBeat + 1) % this.beatsPerMeasure;
         
         // Check if we completed a cycle
-        if (this.currentBeat === 0) {
-            this.cycleCount++;
-            if (this.onCycleCallback) {
-                this.onCycleCallback(this.cycleCount);
-            }
+        if (this.currentBeat === 0) this.cycleCount++;
+    }
+
+    /** Queues the callbacks of the click about to be scheduled at `time`. */
+    private queueNote(time: number, beat: number): void {
+        // Sam after the first one closes a cycle; the count is already incremented in nextNote()
+        const cycle = beat === 0 && time > this.startTime ? this.cycleCount : null;
+        this.pendingNotes.push({ time, beat, cycle });
+    }
+
+    /** Fires the callbacks of every queued click whose time has come. */
+    private flushNotes(): void {
+        if (!this.audioContext) return;
+        const now = this.audioContext.currentTime;
+        while (this.pendingNotes.length > 0 && this.pendingNotes[0].time <= now) {
+            const note = this.pendingNotes.shift()!;
+            if (note.cycle !== null && this.onCycleCallback) this.onCycleCallback(note.cycle);
+            if (this.onBeatCallback) this.onBeatCallback(note.beat);
         }
     }
+
+    /** Smooth light updates while the tab is visible; the scheduler also flushes. */
+    private animationLoop = (): void => {
+        this.flushNotes();
+        if (this.isPlaying && typeof requestAnimationFrame === 'function') {
+            this.rafID = requestAnimationFrame(this.animationLoop);
+        }
+    };
     
     /**
      * High-precision scheduler
@@ -98,16 +127,13 @@ export class MetronomeEngine {
         if (!this.audioContext) return;
         
         while (this.nextNoteTime < this.audioContext.currentTime + CONFIG.METRONOME.SCHEDULE_AHEAD_TIME) {
-            // Notify callback BEFORE playing click
-            if (this.onBeatCallback) {
-                this.onBeatCallback(this.currentBeat);
-            }
-            
             // Check if current beat is Sam (beat 0)
             const isSam = this.currentBeat === 0;
+            this.queueNote(this.nextNoteTime, this.currentBeat);
             this.playClick(this.nextNoteTime, isSam);
             this.nextNote();
         }
+        this.flushNotes();
     }
     
     /**
@@ -156,16 +182,18 @@ export class MetronomeEngine {
             // The shared context can be suspended (mobile background, autoplay policy)
             if (this.audioContext.state !== 'running') void this.audioContext.resume();
             this.nextNoteTime = this.audioContext.currentTime;
-            
+            this.startTime = this.nextNoteTime;
+            this.pendingNotes = [];
+
             // Play the first click immediately
-            if (this.onBeatCallback) {
-                this.onBeatCallback(this.currentBeat);
-            }
+            this.queueNote(this.nextNoteTime, this.currentBeat);
             this.playClick(this.nextNoteTime, true); // First beat is always Sam
             this.nextNote();
+            this.flushNotes();
         }
         
         this.timerID = window.setInterval(() => this.scheduler(), CONFIG.METRONOME.LOOKAHEAD);
+        this.animationLoop();
     }
     
     /**
@@ -177,6 +205,11 @@ export class MetronomeEngine {
             clearInterval(this.timerID);
             this.timerID = null;
         }
+        if (this.rafID !== null && typeof cancelAnimationFrame === 'function') {
+            cancelAnimationFrame(this.rafID);
+            this.rafID = null;
+        }
+        this.pendingNotes = [];
         this.currentBeat = 0;
     }
     

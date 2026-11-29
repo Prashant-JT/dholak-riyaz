@@ -13,7 +13,7 @@ import { FillersView } from '../views/fillers.js';
 import { SessionWizardView } from '../views/riyaz/sessionWizard.js';
 import { StatsView } from '../views/stats.js';
 import { TAALS } from '../data/taals/index.js';
-import { createElement } from '../core/utils.js';
+import { createElement, MOBILE_QUERY } from '../core/utils.js';
 import { t } from '../i18n/index.js';
 import type { View } from '../types.js';
 
@@ -21,6 +21,7 @@ export class ViewManager {
     private contentElement: HTMLElement;
     private views: Map<string, View>;
     private currentView: View | null = null;
+    private currentViewId: string | null = null;
     
     constructor(contentId: string) {
         const content = document.getElementById(contentId);
@@ -32,6 +33,24 @@ export class ViewManager {
         this.contentElement = content;
         this.views = new Map();
         this.initializeViews();
+        this.watchLayout();
+    }
+
+    /**
+     * Taal and kayda grids pick their mobile/desktop layout at render time;
+     * re-render them when the phone rotates across the breakpoint.
+     * Other views (Riyaz timers, Stats charts) keep their state and are left alone.
+     */
+    private watchLayout(): void {
+        if (typeof window.matchMedia !== 'function') return;
+        window.matchMedia(MOBILE_QUERY).addEventListener('change', () => {
+            const id = this.currentViewId;
+            if (id && (id in TAALS || id === CONFIG.VIEWS.KAYDAS)) {
+                const y = window.scrollY;
+                this.showView(id);
+                window.scrollTo(0, y);
+            }
+        });
     }
     
     /**
@@ -61,6 +80,7 @@ export class ViewManager {
         this.currentView?.onLeave?.();
         const view = this.views.get(viewId);
         this.currentView = view ?? null;
+        this.currentViewId = view ? viewId : null;
         if (!view) {
             console.warn(`[ViewManager] View not found: "${viewId}"`);
             this.contentElement.innerHTML = '';

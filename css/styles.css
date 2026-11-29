@@ -146,6 +146,14 @@ body.dark {
     box-sizing: border-box;
 }
 
+/* Buttons and fields use the page font (browsers default them to ~13px system text) */
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
+}
+
 body {
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     background-color: var(--bg-primary);
@@ -718,7 +726,7 @@ body.dark .text-indigo-900 { color: #c7d2fe; }
     border-radius: 10px;
     background: var(--card-bg);
     color: var(--text-primary);
-    font-size: 0.9375rem;
+    font-size: 1rem;
     font-family: inherit;
     cursor: pointer;
     transition: border-color 0.2s;
@@ -765,6 +773,7 @@ body.dark .text-indigo-900 { color: #c7d2fe; }
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
+    min-height: 44px;
     padding: 0.5rem 1.1rem;
     background: #f97316;
     color: #ffffff;
@@ -816,8 +825,8 @@ body.dark .text-indigo-900 { color: #c7d2fe; }
 
 .scroll-top-btn {
     position: fixed;
-    bottom: 2rem;
-    right: 2rem;
+    bottom: calc(2.75rem + 56px);   /* above the theme toggle */
+    right: calc(2rem + 4px);
     width: 48px;
     height: 48px;
     border-radius: 50%;
@@ -985,13 +994,6 @@ body.dark .text-indigo-900 { color: #c7d2fe; }
         margin: 4px;
     }
     
-    /* Smaller buttons */
-    .btn-primary,
-    .btn-danger {
-        padding: 0.75rem 1.5rem !important;
-        font-size: 0.875rem !important;
-    }
-    
     /* Smaller grid gap */
     .grid {
         gap: 0.5rem !important;
@@ -1008,9 +1010,11 @@ body.dark .text-indigo-900 { color: #c7d2fe; }
 }
 
 .nav-item {
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     position: relative;
+    min-height: 44px;
     overflow: hidden;
+    font-size: 1rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     border: none;
     cursor: pointer;
     text-align: left;
@@ -1045,6 +1049,10 @@ body.dark .text-indigo-900 { color: #c7d2fe; }
     background-color: var(--bg-active);
     color: var(--orange-700);
     font-weight: 700;
+}
+
+body.dark .nav-item.active {
+    color: #ffffff;
 }
 
 /* Nav item deshabilitado */
@@ -1690,48 +1698,49 @@ body.dark .technique-badge {
 input[type="range"] {
     -webkit-appearance: none;
     appearance: none;
+    height: 44px;   /* touch target; the visible track is drawn by the pseudo-elements */
     background: transparent;
     cursor: pointer;
 }
 
-input[type="range"]::-webkit-slider-track {
+input[type="range"]::-webkit-slider-runnable-track {
+    height: 8px;
     background: var(--border-secondary);
-    height: 6px;
     border-radius: 4px;
 }
 
 input[type="range"]::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
-    background: #f97316;
-    height: 24px;
-    width: 24px;
+    width: 28px;
+    height: 28px;
+    margin-top: -10px;
+    background: var(--orange-500);
     border-radius: 50%;
+    box-shadow: 0 2px 8px rgba(249, 115, 22, 0.4);
     cursor: pointer;
-    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.4);
     transition: all 0.2s ease;
-    margin-top: -8px;
 }
 
 input[type="range"]::-webkit-slider-thumb:hover {
-    background: #2563eb;
+    background: var(--orange-600);
     transform: scale(1.1);
 }
 
 input[type="range"]::-moz-range-track {
+    height: 8px;
     background: var(--border-secondary);
-    height: 6px;
     border-radius: 4px;
 }
 
 input[type="range"]::-moz-range-thumb {
-    background: #3b82f6;
-    height: 24px;
-    width: 24px;
-    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    background: var(--orange-500);
     border: none;
+    border-radius: 50%;
+    box-shadow: 0 2px 8px rgba(249, 115, 22, 0.4);
     cursor: pointer;
-    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.4);
 }
 
 /* BPM Slider Marks */
@@ -1779,7 +1788,7 @@ select {
     padding: 0.625rem 2.5rem 0.625rem 1rem;
     border: 1.5px solid var(--card-border);
     border-radius: 0.5rem;
-    font-size: 0.9375rem;
+    font-size: 1rem;   /* 16px: iOS Safari zooms into smaller fields */
     font-weight: 500;
     color: var(--text-secondary);
     cursor: pointer;
@@ -1884,6 +1893,17 @@ select:disabled {
         width: 48px;
         height: 48px;
         font-size: 1.25rem;
+    }
+
+    /* Stacked above the theme toggle (1rem + 48px + 0.75rem gap) */
+    .scroll-top-btn {
+        bottom: calc(1.75rem + 48px);
+        right: 1rem;
+    }
+
+    /* Room under the last card so the floating buttons never cover it */
+    .main-content {
+        padding-bottom: calc(2.75rem + 96px);
     }
 }
 
@@ -2075,7 +2095,7 @@ select:disabled {
     border: 1.5px solid var(--card-border);
     border-radius: 8px;
     padding: 0.625rem 1rem;
-    font-size: 0.9375rem;
+    font-size: 1rem;
     font-weight: 500;
     color: var(--text-secondary);
     font-family: inherit;
@@ -4909,9 +4929,10 @@ body.dark .stats-block-audio {
 
 .lang-btn {
     flex: 1;
+    min-height: 44px;
     padding: 0.4rem 0;
     border-radius: 8px;
-    font-size: 0.75rem;
+    font-size: 0.875rem;
     font-weight: 700;
     letter-spacing: 0.08em;
     background: transparent;

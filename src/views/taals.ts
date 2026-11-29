@@ -3,7 +3,7 @@
  * Generic view for any taal
  */
 
-import { createElement, applyBolIndicators, bolsHaveIndicators, createBolIndicatorsLegend, chunkArray, VIBHAG_DIVIDERS } from '../core/utils.js';
+import { createElement, applyBolIndicators, bolsHaveIndicators, createBolIndicatorsLegend, chunkArray, VIBHAG_DIVIDERS, isMobileLayout } from '../core/utils.js';
 import { TAALS } from '../data/taals/index.js';
 import { t, getLang } from '../i18n/index.js';
 import type { View, Taal, TaalVariation, Matra } from '../types.js';
@@ -163,7 +163,7 @@ export class TaalView implements View {
      * never produced. Taals without dividers fall back to groups of 4.
      */
     private getVibhagStructure(row: Matra[]): Matra[][] {
-        if (window.innerWidth >= 768) return [row];
+        if (!isMobileLayout()) return [row];
 
         const dividers = VIBHAG_DIVIDERS[this.taalData.beats];
         if (!dividers) return chunkArray(row, 4);
@@ -212,9 +212,7 @@ export class TaalView implements View {
                 const cell = createElement('div', { className: 'bol-cell' });
                 
                 // Add orange dividers based on taal structure (only on desktop)
-                const isMobile = window.innerWidth < 768;
-                
-                if (!isMobile) {
+                if (!isMobileLayout()) {
                     const b = this.taalData.beats;
                     if (VIBHAG_DIVIDERS[b]?.includes(matra.matra)) {
                         cell.style.borderRight = '4px solid var(--orange-500)';

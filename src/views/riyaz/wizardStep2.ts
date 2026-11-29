@@ -4,7 +4,7 @@
  * and the next / finish button.
  */
 
-import { createElement, applyBolIndicators, bolsHaveIndicators, createBolIndicatorsLegend, chunkArray, VIBHAG_DIVIDERS, MAIN_PATTERN_NAME, variationLabel, lehrasForTaal, fillLehraSelect } from '../../core/utils.js';
+import { createElement, applyBolIndicators, bolsHaveIndicators, createBolIndicatorsLegend, chunkArray, VIBHAG_DIVIDERS, MAIN_PATTERN_NAME, variationLabel, lehrasForTaal, fillLehraSelect, isMobileLayout } from '../../core/utils.js';
 import { TAALS } from '../../data/taals/index.js';
 import { KAYDAS } from '../../data/kaydas.js';
 import { LEHRAS } from '../../data/lehras.js';
@@ -476,7 +476,7 @@ function renderPatternZone(block: SessionBlock): HTMLElement {
                 `${kayda.taal} · ${t('kaydas.beatsUnit', kayda.beats)}`));
 
             kayda.rows.forEach((row, rowIndex) => {
-                const isMobile = window.innerWidth < 768;
+                const isMobile = isMobileLayout();
                 const groups: Matra[][] = isMobile ? chunkArray(row.matras, 4) : [row.matras];
 
                 groups.forEach((group, groupIndex) => {
@@ -531,7 +531,7 @@ function renderPatternZone(block: SessionBlock): HTMLElement {
         row.forEach((matra: Matra) => {
             const cell = createElement('div', { className: 'bol-cell' });
             // Apply orange right-border dividers on desktop (same logic as taals view)
-            if (window.innerWidth >= 768 && VIBHAG_DIVIDERS[taalBeats]?.includes(matra.matra)) {
+            if (!isMobileLayout() && VIBHAG_DIVIDERS[taalBeats]?.includes(matra.matra)) {
                 cell.style.borderRight = '4px solid var(--orange-500)';
                 cell.style.paddingRight = '0.5rem';
             }

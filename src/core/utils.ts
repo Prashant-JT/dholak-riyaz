@@ -15,6 +15,16 @@ import type { ElementAttributes, Lehra } from '../types';
  * @param content - Element content
  * @returns Created HTML element
  */
+/** Same breakpoint as the `@media (max-width: 768px)` rules in css/styles.css. */
+export const MOBILE_QUERY = '(max-width: 768px)';
+
+/** True when the mobile layout applies (shared by JS layouts and the CSS breakpoint). */
+export function isMobileLayout(): boolean {
+    return typeof window.matchMedia === 'function'
+        ? window.matchMedia(MOBILE_QUERY).matches
+        : window.innerWidth <= 768;
+}
+
 /** HTML-escape a string before interpolating it into an innerHTML template. */
 /** Canonical (DB) name of a taal's main pattern — always stored in Spanish. */
 export const MAIN_PATTERN_NAME = 'Patrón Principal';

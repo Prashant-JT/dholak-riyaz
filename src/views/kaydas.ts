@@ -3,7 +3,7 @@
  * Kaydas view — renders all kaydas from the KAYDAS object
  */
 
-import { createElement, applyBolIndicators, bolsHaveIndicators, createBolIndicatorsLegend, VIBHAG_DIVIDERS, chunkArray, createSectionHeader, setupSearchFilter } from '../core/utils.js';
+import { createElement, applyBolIndicators, bolsHaveIndicators, createBolIndicatorsLegend, VIBHAG_DIVIDERS, chunkArray, createSectionHeader, setupSearchFilter, isMobileLayout } from '../core/utils.js';
 import { KAYDAS } from '../data/kaydas.js';
 import { t, getLang } from '../i18n/index.js';
 import type { View, Kayda } from '../types.js';
@@ -113,8 +113,7 @@ export class KaydasView implements View {
 
         // Matra rows — split into groups of 4 on mobile
         kayda.rows.forEach((row, rowIndex) => {
-            const isMobile = window.innerWidth < 768;
-            const groups = isMobile
+            const groups = isMobileLayout()
                 ? chunkArray(row.matras, 4)
                 : [row.matras];
 
@@ -153,8 +152,7 @@ export class KaydasView implements View {
                     }
 
                     // Vibhag dividers (orange line) based on kayda beats
-                    const isMobileKayda = window.innerWidth < 768;
-                    if (!isMobileKayda) {
+                    if (!isMobileLayout()) {
                         if (VIBHAG_DIVIDERS[kayda.beats]?.includes(matra.matra)) {
                             cell.style.borderRight = '4px solid var(--orange-500)';
                             cell.style.paddingRight = '0.5rem';
