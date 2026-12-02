@@ -22,16 +22,16 @@ Interactive practice system for Dholak with a high-precision metronome, session 
 - Technique description, strike zone and sound for each bol
 
 ### 🎵 Taals (8 active)
-| Taal | Beats | Vibhags | Variations |
-|---|---|---|---|
-| Dadra | 6 | 3+3 | 4 |
-| Rupak | 7 | 3+2+2 | 5 |
-| Keherwa | 8 | 4+4 | 17 |
-| Ektal | 12 | 2+2+2+2+2+2 | 3 |
-| Deepchandi | 14 | 3+4+3+4 | 6 |
-| Addha | 16 | 4+4+4+4 | 3 |
-| Teental | 16 | 4+4+4+4 | 4 |
-| Jhaptal | 10 | 2+3+2+3 | 2 |
+| Taal | Beats | Vibhags | Variations | Laggis |
+|---|---|---|---|---|
+| Dadra | 6 | 3+3 | 12 | 1 |
+| Rupak | 7 | 3+2+2 | 3 | — |
+| Keherwa | 8 | 4+4 | 28 | 1 |
+| Ektal | 12 | 2+2+2+2+2+2 | — | — |
+| Deepchandi | 14 | 3+4+3+4 | 5 | 1 |
+| Addha | 16 | 4+4+4+4 | — | — |
+| Teental | 16 | 4+4+4+4 | — | — |
+| Jhaptal | 10 | 2+3+2+3 | — | — |
 
 Each taal includes: matra table with Taali/Khali markers, variations with tutorials/songs, visual vibhag dividers, and 🟡/🔵 Thapki/Ghisa visual indicators.
 Variations can be filtered by **Variations / Laggis** (chips shown when the taal has laggis) and searched by name, song or bol.
@@ -65,6 +65,7 @@ Variations can be filtered by **Variations / Laggis** (chips shown when the taal
 - **Take player**: skip back/forward 5 s, a large seek bar and playback speed (0.5×–1.5×) when reviewing a take
 - **Empty takes caught**: a take that recorded no audio is discarded with a warning instead of being saved silent
 - **Reload keeps your place**: refreshing the page (or switching language) returns to the view you were on
+- **Laggis**: each taal's laggis behind a *Laggis* filter, and readable under the variation during a Riyaz block
 - Weekly practice bar chart with trend line
 - **Compare view**: Prashant vs Meera side-by-side with dual trend lines, distribution donuts and medals
 - Consecutive-day streak, weekly streak, total minutes, taals practised
