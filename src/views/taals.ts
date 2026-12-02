@@ -3,7 +3,7 @@
  * Generic view for any taal
  */
 
-import { createElement, applyBolIndicators, bolsHaveIndicators, createBolIndicatorsLegend, chunkArray, VIBHAG_DIVIDERS, isMobileLayout } from '../core/utils.js';
+import { createElement, applyBolIndicators, bolsHaveIndicators, createBolIndicatorsLegend, splitIntoVibhags, VIBHAG_DIVIDERS, isMobileLayout } from '../core/utils.js';
 import { TAALS } from '../data/taals/index.js';
 import { t, getLang } from '../i18n/index.js';
 import type { View, Taal, TaalVariation, Matra } from '../types.js';
@@ -90,31 +90,6 @@ export class TaalView implements View {
         linkDiv.appendChild(tutorialCard);
         
         return linkDiv;
-    }
-    
-    /**
-     * Splits a row into vibhags (mobile only, < 768px).
-     * Splits by matra number using VIBHAG_DIVIDERS, so it works whatever the
-     * row layout is (a full cycle or half a cycle per row). Empty groups are
-     * never produced. Taals without dividers fall back to groups of 4.
-     */
-    private getVibhagStructure(row: Matra[]): Matra[][] {
-        if (!isMobileLayout()) return [row];
-
-        const dividers = VIBHAG_DIVIDERS[this.taalData.beats];
-        if (!dividers) return chunkArray(row, 4);
-
-        const groups: Matra[][] = [];
-        let current: Matra[] = [];
-        row.forEach(matra => {
-            current.push(matra);
-            if (dividers.includes(matra.matra)) {
-                groups.push(current);
-                current = [];
-            }
-        });
-        if (current.length > 0) groups.push(current);
-        return groups;
     }
     
     /**
@@ -215,7 +190,7 @@ export class TaalView implements View {
         
         rows.forEach((row, index) => {
             // Split into vibhags for mobile
-            const vibhags = this.getVibhagStructure(row);
+            const vibhags = splitIntoVibhags(row, this.taalData.beats);
             
             vibhags.forEach((vibhag, vibhagIndex) => {
                 const rowDiv = createElement('div', {

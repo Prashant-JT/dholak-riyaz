@@ -10,6 +10,8 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-02-laggi-section-design.md`
 
+> **Revised after the first build (user):** laggis are not listed in the Riyaz dropdown (Task 3 now lists only main + variations; a laggi already chosen in an older block stays selectable). Dadra got a laggi, so it now shows chips too. Step 2 grids split by vibhag on phones (`splitIntoVibhags()` in `core/utils.ts`).
+
 ## Global Constraints
 
 - New UI strings in `src/i18n/es.ts` first, mirrored in `src/i18n/en.ts`; views use `t()`.

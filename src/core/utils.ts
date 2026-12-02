@@ -7,7 +7,7 @@ import { t } from '../i18n/index.js';
 import { CONFIG } from './config.js';
 import { LEHRAS, LEHRA_SHARED_TAALS } from '../data/lehras.js';
 import { TAALS } from '../data/taals/index.js';
-import type { ElementAttributes, Lehra } from '../types';
+import type { ElementAttributes, Lehra, Matra } from '../types';
 
 /**
  * Creates an HTML element with attributes and content
@@ -192,6 +192,29 @@ export const VIBHAG_DIVIDERS: Record<number, number[]> = {
     14: [3, 7, 10],       // Deepchandi: 3+4+3+4
     16: [4, 8, 12],       // Addha/Teental: 4+4+4+4
 };
+
+/**
+ * Splits a row of matras into vibhags on mobile (< 768px); on desktop returns the row as is.
+ * Splits by matra number using VIBHAG_DIVIDERS, so it works whether a row holds a full cycle
+ * or half a cycle. Empty groups are never produced. Taals without dividers fall back to groups of 4.
+ */
+export function splitIntoVibhags(row: Matra[], beats: number): Matra[][] {
+    if (!isMobileLayout()) return [row];
+    const dividers = VIBHAG_DIVIDERS[beats];
+    if (!dividers) return chunkArray(row, 4);
+
+    const groups: Matra[][] = [];
+    let current: Matra[] = [];
+    row.forEach(matra => {
+        current.push(matra);
+        if (dividers.includes(matra.matra)) {
+            groups.push(current);
+            current = [];
+        }
+    });
+    if (current.length > 0) groups.push(current);
+    return groups;
+}
 
 /**
  * Splits an array into sub-arrays of size `size`.

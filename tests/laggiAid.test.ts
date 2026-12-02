@@ -3,7 +3,7 @@
  * Step 2 reading aid: a laggi's bols under the variation. Kept in the draft, never saved to Supabase.
  */
 
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 
 vi.mock('../src/core/supabase', () => ({ db: {} }));
 
@@ -12,6 +12,7 @@ import { renderBolGrid } from '../src/views/riyaz/bolGrid';
 import { toSessionBlock } from '../src/views/riyaz/wizardStep3';
 import { TAALS } from '../src/data/taals/index';
 import type { SessionBlock } from '../src/types';
+import { MOBILE_QUERY } from '../src/core/utils';
 
 const LAGGI = 'Laggi 1 (Dha TirekiteTak TaGe Tirekite)';
 const base: SessionBlock = {
@@ -69,7 +70,37 @@ describe('renderLaggiAid', () => {
     });
 });
 
+const originalMatchMedia = window.matchMedia;
+function mockWidth(px: number): void {
+    window.matchMedia = ((q: string) => ({
+        matches: q === MOBILE_QUERY && px <= 768,
+        media: q, addEventListener: () => {}, removeEventListener: () => {},
+    })) as unknown as typeof window.matchMedia;
+}
+afterEach(() => { window.matchMedia = originalMatchMedia; });
+
+/** Column count of each rendered grid row. */
+function columns(el: HTMLElement): number[] {
+    return Array.from(el.querySelectorAll('.taal-row-separator > .grid')).map(g => g.children.length);
+}
+
 describe('renderBolGrid', () => {
+    it('groups bols by vibhag on a phone so long laggi bols fit', () => {
+        mockWidth(390);
+        const dadraLaggi = TAALS.dadra.variations?.find(v => v.group === 'laggi');
+        const deepchandiLaggi = TAALS.deepchandi.variations?.find(v => v.group === 'laggi');
+        expect(columns(renderBolGrid(dadraLaggi?.rows ?? [], 6))).toEqual([3, 3]);
+        expect(columns(renderBolGrid(deepchandiLaggi?.rows ?? [], 14))).toEqual([3, 4, 3, 4]);
+    });
+
+    it('keeps full rows with orange vibhag dividers on desktop', () => {
+        mockWidth(1024);
+        const grid = renderBolGrid(TAALS.deepchandi.variations?.find(v => v.group === 'laggi')?.rows ?? [], 14);
+        expect(columns(grid)).toEqual([7, 7]);
+        expect(grid.querySelectorAll('.bol-cell--vibhag-end')).toHaveLength(3);
+    });
+
+
     it('renders one row per vibhag row with the bols, and no inline styles', () => {
         const grid = renderBolGrid(TAALS.keherwa.rows, 8);
         expect(grid.querySelectorAll('.bol-cell')).toHaveLength(8);
