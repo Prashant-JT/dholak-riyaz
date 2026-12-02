@@ -4870,6 +4870,22 @@ body.dark .stats-block-audio {
     box-shadow: none;
 }
 
+/* Unplayable take (empty or damaged file): controls hidden, message shown instead */
+.audio-player.is-error {
+    padding: 0.625rem 1rem;
+}
+
+.audio-player.is-error .audio-player__controls,
+.audio-player.is-error .audio-player__timeline,
+.audio-player.is-error .audio-player__speed {
+    display: none;
+}
+
+.audio-player__error {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+}
+
 /* Narrow (phone history column): the track gets its own row on top, buttons below */
 @container (max-width: 360px) {
     .audio-player {

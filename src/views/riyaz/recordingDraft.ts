@@ -83,9 +83,15 @@ async function ensureLoaded(): Promise<void> {
     if (memoryLoaded) return;
     memoryLoaded = true;
     const all = await runRequest<RecordingTake[]>('readonly', store => store.getAll() as IDBRequest<RecordingTake[]>);
-    (all ?? []).forEach(take => {
-        if (take && take.blob instanceof Blob && !memory.has(take.takeId)) memory.set(take.takeId, take);
-    });
+    for (const take of all ?? []) {
+        if (!take || !(take.blob instanceof Blob) || memory.has(take.takeId)) continue;
+        // A finished take with no audio (recorder delivered nothing) is never listed or uploaded
+        if (take.blob.size === 0 && !take.partial) {
+            await runRequest('readwrite', store => store.delete(take.takeId));
+            continue;
+        }
+        memory.set(take.takeId, take);
+    }
     await recoverPartialTakes();
 }
 
@@ -154,11 +160,20 @@ export async function appendPartialChunk(takeId: string, chunk: Blob): Promise<v
     await runRequest('readwrite', store => store.put(take));
 }
 
-/** Turns the partial take into a finished one with the complete recording. */
+/**
+ * Turns the partial take into a finished one with the complete recording.
+ * A recording with no audio at all (iOS can deliver no data, e.g. when the audio
+ * session was interrupted) is discarded and null is returned.
+ */
 export async function finishPartialTake(takeId: string, blob: Blob): Promise<RecordingTake | null> {
     const take = memory.get(takeId);
     partialChunks.delete(takeId);
     if (!take) return null;
+    if (blob.size === 0) {
+        memory.delete(takeId);
+        await runRequest('readwrite', store => store.delete(takeId));
+        return null;
+    }
     take.blob = blob;
     take.mimeType = blob.type || take.mimeType;
     delete take.partial;

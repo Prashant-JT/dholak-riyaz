@@ -219,6 +219,12 @@ export function renderRecordingZone(block: SessionBlock): HTMLElement {
             'audio/webm; codecs=opus', 'audio/ogg; codecs=opus', 'audio/ogg', 'audio/webm',
         ].find(m => MediaRecorder.isTypeSupported(m)) ?? '';
 
+        // Created and resumed inside the tap, before the mic prompt: iOS only lets a
+        // context start from a user gesture, and one created after the await can stay
+        // suspended — the recorder then runs but delivers no audio (an empty take).
+        const audioCtx = new AudioContext();
+        void audioCtx.resume().catch(() => { /* checked again once the mic is open */ });
+
         // Echo cancellation and noise suppression off so the lehra/song
         // playing from the speaker is captured alongside the dholak.
         let micStream: MediaStream;
@@ -228,6 +234,7 @@ export function renderRecordingZone(block: SessionBlock): HTMLElement {
                 video: false,
             });
         } catch {
+            void audioCtx.close();
             statusEl.textContent = t('step2.recNoMic');
             starting = false;
             recBtn.disabled = false;
@@ -237,12 +244,13 @@ export function renderRecordingZone(block: SessionBlock): HTMLElement {
         // The user may have left the block while the mic prompt was open
         if (!wrapper.isConnected) {
             micStream.getTracks().forEach(tr => tr.stop());
+            void audioCtx.close();
             starting = false;
             return;
         }
 
+        if (audioCtx.state !== 'running') await audioCtx.resume().catch(() => {});
         // Mic gain: micStream → source → GainNode (1.3×) → destination stream
-        const audioCtx = new AudioContext();
         const source   = audioCtx.createMediaStreamSource(micStream);
         const gainNode = audioCtx.createGain();
         gainNode.gain.value = 1.3;
@@ -271,26 +279,45 @@ export function renderRecordingZone(block: SessionBlock): HTMLElement {
             checkpoint = checkpoint.then(() => appendPartialChunk(partialId, chunk));
         });
 
+        // An interruption (call, another app taking the audio) suspends the context
+        // and the recording goes silent: resume it as soon as possible
+        const resumeIfStalled = (): void => {
+            if (audioCtx.state !== 'running' && audioCtx.state !== 'closed' && recorder.state === 'recording') {
+                void audioCtx.resume().catch(() => {});
+            }
+        };
+        audioCtx.addEventListener('statechange', resumeIfStalled);
+
         recorder.addEventListener('stop', () => {
             micStream.getTracks().forEach(tr => tr.stop());
+            audioCtx.removeEventListener('statechange', resumeIfStalled);
             // track.stop() does not fire 'ended', so close the context explicitly
             void audioCtx.close();
             clearInterval(recTick);
 
             const recordedType = mimeType || recorder.mimeType || 'audio/webm';
             const fullBlob = new Blob(chunks, { type: recordedType });
-            // Wait for the last checkpoint so it cannot overwrite the finished take
-            void checkpoint
-                .then(() => finishPartialTake(partialId, fullBlob))
-                .then(take => { if (take && wrapper.isConnected) renderTake(take); })
-                .finally(markStored);
-
             mediaRecorder = null;
             stopped = null;
             recBtn.textContent = t('step2.recStart');
             recBtn.classList.remove('session-rec-btn--recording');
             statusEl.textContent = '';
             refreshLimit();
+
+            // Wait for the last checkpoint so it cannot overwrite the finished take.
+            // An empty recording is discarded by finishPartialTake (null): tell the user.
+            void checkpoint
+                .then(() => finishPartialTake(partialId, fullBlob))
+                .then(take => {
+                    if (!wrapper.isConnected) return;
+                    if (take) {
+                        renderTake(take);
+                    } else {
+                        statusEl.textContent = t('step2.recEmpty');
+                        syncHint();
+                    }
+                })
+                .finally(markStored);
         });
 
         recorder.start(CHECKPOINT_MS);
@@ -300,6 +327,9 @@ export function renderRecordingZone(block: SessionBlock): HTMLElement {
             if (document.visibilityState === 'hidden' && recorder.state === 'recording') recorder.requestData();
         };
         document.addEventListener('visibilitychange', flushOnHide);
+        // Back in the foreground: the context may have been suspended while away
+        document.addEventListener('visibilitychange', resumeIfStalled);
+        recorder.addEventListener('stop', () => document.removeEventListener('visibilitychange', resumeIfStalled));
         recorder.addEventListener('stop', () => document.removeEventListener('visibilitychange', flushOnHide));
         starting = false;
         recBtn.disabled = false;

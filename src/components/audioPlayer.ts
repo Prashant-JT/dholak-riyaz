@@ -159,6 +159,15 @@ export function enhanceAudio(audio: HTMLAudioElement): HTMLElement {
         speed.classList.toggle('is-active', rate !== 1);
     });
 
+    // Unplayable source (empty or damaged file): say so instead of a silent player
+    audio.addEventListener('error', () => {
+        if (player.classList.contains('is-error')) return;
+        player.classList.add('is-error');
+        [back, play, fwd, speed].forEach(b => { b.disabled = true; });
+        seek.disabled = true;
+        player.appendChild(createElement('span', { className: 'audio-player__error', role: 'status' }, t('app.playerError')));
+    });
+
     // Removed from the page (history re-rendered, view changed): forget it
     const observer = new MutationObserver(() => {
         if (!audio.isConnected) { players.delete(audio); observer.disconnect(); }

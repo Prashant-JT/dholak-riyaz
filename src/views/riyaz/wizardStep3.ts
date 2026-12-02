@@ -339,7 +339,8 @@ function showSaveModal(
             await flushRecordings();
             const pending: { takeId: string; blob: Blob; mimeType: string; label: string }[] = [];
             for (const b of blocks) {
-                const kept = (await listTakes(b.id)).filter(take => take.kept);
+                // Never upload an empty file: it would show as a silent take in the history
+                const kept = (await listTakes(b.id)).filter(take => take.kept && take.blob.size > 0);
                 takesByBlock.set(b.id, kept.map(take => take.takeId));
                 kept.forEach(take => {
                     const label = take.label.trim().slice(0, TAKE_LABEL_MAX);

@@ -75,3 +75,23 @@ describe('partial takes', () => {
         expect(await listTakes('b1')).toEqual([]);
     });
 });
+
+describe('empty takes', () => {
+    it('a take that stops without any audio is discarded, not stored', async () => {
+        const id = startPartialTake('b1', 'audio/mp4');
+        const take = await finishPartialTake(id, new Blob([], { type: 'audio/mp4' }));
+        expect(take).toBeNull();
+        expect(await listTakes('b1')).toEqual([]);
+        resetMemoryForTests();                       // not left behind in IndexedDB either
+        expect(await listTakes('b1')).toEqual([]);
+    });
+
+    it('an empty take left in IndexedDB by an older version is never listed (so never uploaded)', async () => {
+        idbData.set('old', {
+            takeId: 'old', blockId: 'b1', mimeType: 'audio/mp4', blob: new Blob([], { type: 'audio/mp4' }),
+            label: '', kept: true, createdAt: 1,
+        });
+        resetMemoryForTests();
+        expect(await listTakes('b1')).toEqual([]);
+    });
+});

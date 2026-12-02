@@ -126,4 +126,13 @@ describe('audio player', () => {
             expect(el.getAttribute('aria-label'), el.className).toBeTruthy();
         });
     });
+
+    it('a take that cannot be played (empty file) says so instead of a silent player', () => {
+        const audio = fakeAudio(NaN, 0);
+        const player = mount(audio);
+        audio.dispatchEvent(new Event('error'));
+        expect(player.classList.contains('is-error')).toBe(true);
+        expect(q(player, '.audio-player__error').textContent).toBeTruthy();
+        expect((q(player, '.audio-player__play') as HTMLButtonElement).disabled).toBe(true);
+    });
 });
