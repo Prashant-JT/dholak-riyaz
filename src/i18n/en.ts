@@ -10,6 +10,12 @@ export const en: Strings = {
     app: {
         title:          'Satnam Sakhi - Practice System',
         openMenu:       'Open menu',
+        skipBack:       (n: number) => `Back ${n} seconds`,
+        skipForward:    (n: number) => `Forward ${n} seconds`,
+        playerPlay:     'Play',
+        playerPause:    'Pause',
+        playerSeek:     'Position in the take',
+        playerSpeed:    (rate: string) => `Speed ${rate}`,
         scrollTop:      'Back to top',
         toggleTheme:    'Toggle theme',
         themeToLight:   'Switch to light mode',

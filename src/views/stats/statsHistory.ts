@@ -13,6 +13,7 @@ import { effectiveSecs } from './statsData.js';
 import { CONFIG } from '../../core/config.js';
 import { getRecordingUrl, canPlayRecording } from '../../core/recordingStorage.js';
 import { buildReviewHeader, mountReviews } from './statsReviewsUI.js';
+import { enhanceAllAudio } from '../../components/audioPlayer.js';
 
 const GC_TZ = CONFIG.TIMEZONE;
 
@@ -81,6 +82,7 @@ export function buildHistoryCard(d: UserStats, reviews: ReviewStore, onReviewerC
             : t('stats.historyCount', start, end, filtered.length);
 
         tableWrap.innerHTML = buildHistoryHTML(shown, MONTH_SHORT, reviews.enabled);
+        enhanceAllAudio(tableWrap, 'audio.stats-block-audio');
         bindHistoryNotes(tableWrap);
         mountReviews(tableWrap, reviews, onAuthNeeded);
 

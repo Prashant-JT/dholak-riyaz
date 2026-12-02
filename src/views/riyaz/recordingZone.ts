@@ -18,6 +18,7 @@ import {
 /** Chunk length while recording: at most this much audio is lost if the page dies. */
 const CHECKPOINT_MS = 5000;
 import { formatTime } from './formatTime.js';
+import { enhanceAudio } from '../../components/audioPlayer.js';
 
 export const TAKE_LABEL_MAX = 80;
 
@@ -145,6 +146,7 @@ export function renderRecordingZone(block: SessionBlock): HTMLElement {
         audio.src = url;
         audio.className = 'session-rec-audio';
         card.appendChild(audio);
+        enhanceAudio(audio);
 
         const keepRow   = createElement('label', { className: 'session-rec-keep' });
         const keepCheck = createElement('input', { type: 'checkbox', className: 'session-rec-keep__check' }) as HTMLInputElement;

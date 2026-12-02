@@ -4726,6 +4726,174 @@ body.dark .stats-block-audio {
     color-scheme: dark;
 }
 
+/* ============================================
+   AUDIO PLAYER (takes) — one slim pill, like the native player
+   ( ↺5 ▶ 5↻   0:37 ━━●──── 1:36   1× )
+   ============================================ */
+
+.audio-player {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.25rem;
+    width: 100%;
+    max-width: 480px;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 0.125rem 0.5rem;
+    background: var(--bg-tertiary);
+    border-radius: 24px;
+    container-type: inline-size;
+}
+
+.audio-player__media {
+    display: none;
+}
+
+.audio-player__controls {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.audio-player__timeline {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 1;
+    min-width: 0;
+    padding: 0 0.25rem;
+}
+
+/* Icon buttons: no border, no fill — 44px touch area, light visual weight */
+.audio-player__play,
+.audio-player__skip,
+.audio-player__speed {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary);
+    background: transparent;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.audio-player__play {
+    font-size: 1.125rem;
+    color: var(--text-primary);
+}
+
+.audio-player__skip {
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.audio-player__speed {
+    width: 40px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.audio-player__speed.is-active {
+    color: var(--orange-500);
+}
+
+.audio-player__play:hover,
+.audio-player__skip:hover,
+.audio-player__speed:hover {
+    background: var(--bg-hover);
+}
+
+.audio-player__play:focus-visible,
+.audio-player__skip:focus-visible,
+.audio-player__speed:focus-visible,
+.audio-player__seek:focus-visible {
+    outline: 2px solid var(--orange-500);
+    outline-offset: 1px;
+}
+
+.audio-player__time {
+    flex-shrink: 0;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+/* Seek bar: 40px touch area, 4px track, orange up to --audio-progress */
+.audio-player__seek {
+    --audio-progress: 0%;
+    flex: 1;
+    width: 0;          /* takes the free space only, never widens the player */
+    min-width: 0;
+    height: 40px;
+    margin: 0;
+}
+
+.audio-player__seek::-webkit-slider-runnable-track {
+    height: 4px;
+    background: linear-gradient(to right, var(--orange-500) var(--audio-progress), var(--border-secondary) var(--audio-progress));
+    border-radius: 2px;
+}
+
+/* Doubled class: beats the global 28px range thumb used by the metronome slider */
+.audio-player__seek.audio-player__seek::-webkit-slider-thumb {
+    width: 12px;
+    height: 12px;
+    margin-top: -4px;
+    box-shadow: none;
+    transform: none;
+}
+
+.audio-player__seek::-moz-range-track {
+    height: 4px;
+    background: var(--border-secondary);
+    border-radius: 2px;
+}
+
+.audio-player__seek::-moz-range-progress {
+    height: 4px;
+    background: var(--orange-500);
+    border-radius: 2px;
+}
+
+.audio-player__seek.audio-player__seek::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    box-shadow: none;
+}
+
+/* Narrow (phone history column): the track gets its own row on top, buttons below */
+@container (max-width: 360px) {
+    .audio-player {
+        border-radius: 16px;
+    }
+
+    .audio-player__timeline {
+        order: -1;
+        flex-basis: 100%;
+        padding: 0 0.25rem;
+    }
+
+    .audio-player__seek {
+        height: 32px;
+    }
+
+    .audio-player__controls {
+        flex: 1;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+}
+
+
 /* ── Edit btn ─────────────────────────────────────────────────────────────── */
 .session-edit-btn {
     display: block;

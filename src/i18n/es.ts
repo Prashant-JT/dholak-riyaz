@@ -10,6 +10,12 @@ export const es = {
     app: {
         title:          'Satnam Sakhi - Sistema de Práctica',
         openMenu:       'Abrir menú',
+        skipBack:       (n: number) => `Retroceder ${n} segundos`,
+        skipForward:    (n: number) => `Avanzar ${n} segundos`,
+        playerPlay:     'Reproducir',
+        playerPause:    'Pausa',
+        playerSeek:     'Posición en la toma',
+        playerSpeed:    (rate: string) => `Velocidad ${rate}`,
         scrollTop:      'Volver arriba',
         toggleTheme:    'Cambiar tema',
         themeToLight:   'Cambiar a modo claro',
