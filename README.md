@@ -60,6 +60,7 @@ Each taal includes: matra table with Taali/Khali markers, variations with tutori
 - **Space used**: Supabase recordings and database usage with a days-until-full forecast and a warning from 80%
 - **Screen stays on** during a Riyaz block and while the metronome or a lehra plays
 - **Recordings survive interruptions**: takes are saved every 5 s, so a reload or a locked phone keeps what was recorded
+- **Take player**: skip back/forward 5 s, a large seek bar and playback speed (0.5×–1.5×) when reviewing a take
 - Weekly practice bar chart with trend line
 - **Compare view**: Prashant vs Meera side-by-side with dual trend lines, distribution donuts and medals
 - Consecutive-day streak, weekly streak, total minutes, taals practised
