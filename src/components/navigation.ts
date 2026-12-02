@@ -8,6 +8,27 @@ import { createElement } from '../core/utils.js';
 import { t, getLang, setLang } from '../i18n/index.js';
 import type { NavigateEventDetail } from '../types.js';
 
+/** Tab-scoped (sessionStorage): a reload returns here, a fresh open starts on Riyaz. */
+const CURRENT_VIEW_KEY = 'dholak_current_view';
+
+function isKnownView(viewId: string): boolean {
+    return Object.values(CONFIG.VIEWS).includes(viewId)
+        || CONFIG.NAVIGATION.some(item => item.id === viewId && !item.disabled);
+}
+
+/** Remembers the open view so a page reload (or a language switch) comes back to it. */
+export function rememberView(viewId: string): void {
+    try { sessionStorage.setItem(CURRENT_VIEW_KEY, viewId); } catch { /* private mode: not remembered */ }
+}
+
+/** View to open on page load: the one open before a reload, else Riyaz. A shared session link always opens Riyaz. */
+export function initialView(): string {
+    if (window.location.hash.startsWith('#share=')) return CONFIG.VIEWS.RIYAZ;
+    let saved: string | null = null;
+    try { saved = sessionStorage.getItem(CURRENT_VIEW_KEY); } catch { /* unavailable */ }
+    return saved && isKnownView(saved) ? saved : CONFIG.VIEWS.RIYAZ;
+}
+
 export class NavigationController {
     private menuElement: HTMLElement;
     private currentView: string;
@@ -83,6 +104,7 @@ export class NavigationController {
      */
     public navigateTo(viewId: string): void {
         this.currentView = viewId;
+        rememberView(viewId);
         this.updateActiveState();
         
         // Dispatch a custom event for ViewManager to handle

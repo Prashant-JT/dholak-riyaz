@@ -3,7 +3,7 @@
  * Main application entry point
  */
 
-import { NavigationController } from './components/navigation.js';
+import { NavigationController, initialView } from './components/navigation.js';
 import { ViewManager } from './components/viewManager.js';
 import { MetronomeEngine } from './components/metronome.js';
 import { DarkModeToggle } from './components/darkModeToggle.js';
@@ -33,10 +33,12 @@ class Application {
         this.navigationController = new NavigationController('navigationMenu', 'mainContent');
         this.navigationController.render();
         
-        // Initialise view manager — always start on Riyaz (shared links are handled inside SessionWizardView)
+        // Initialise view manager — start on the view open before a reload, else Riyaz
+        // (shared links always open Riyaz and are handled inside SessionWizardView)
         this.viewManager = new ViewManager('mainContent');
-        this.viewManager.showView(CONFIG.VIEWS.RIYAZ);
-        this.navigationController.navigateTo(CONFIG.VIEWS.RIYAZ);
+        const startView = initialView();
+        this.viewManager.showView(startView);
+        this.navigationController.navigateTo(startView);
         
         // Add dark mode toggle to body
         document.body.appendChild(this.darkModeToggle.render());
