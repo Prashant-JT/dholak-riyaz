@@ -640,7 +640,7 @@ Before considering a task complete, verify:
 
 - [ ] ✅ All `.ts` files compile without errors
 - [ ] ✅ `npm run build` runs successfully
-- [ ] ✅ `npm test` passes — all tests green (517 at v2.7.0). Includes `tests/conformance.test.ts`, which fails on new inline styles, new `any`, `dark:` classes or files over the size budget — fix the code, and **lower** its baseline when you remove a violation (never raise it)
+- [ ] ✅ `npm test` passes — all tests green (526 at v2.7.1). Includes `tests/conformance.test.ts`, which fails on new inline styles, new `any`, `dark:` classes or files over the size budget — fix the code, and **lower** its baseline when you remove a violation (never raise it)
 - [ ] ✅ `dist/` folder exists with `.js` files
 - [ ] ✅ `index.html` loads `dist/app.js`
 - [ ] ✅ CSS has all required classes
@@ -812,6 +812,7 @@ Bob (AI assistant) is responsible for tracking releases and deciding when to pro
 | `v2.5.0` | 2026-11-19 | Recording reviews (score, reactions, timestamped comments), Supabase space used, recording and 200 medals |
 | `v2.6.0` | 2026-11-29 | Lehras per taal (Dadra lehra, Keherwa uses Teental ones), safer Riyaz sessions (recordings checkpointed, notes kept, share links never wipe a session), screen kept on while practising, mobile fixes |
 | `v2.7.0` | 2026-12-02 | Custom audio player for takes (5 s skip, seek bar, speed), taals identified by id in sessions, AGENTS.md enforced by a conformance test |
+| `v2.7.1` | 2026-12-02 | Empty recording takes never kept or uploaded (iOS fix), Laagi Deepchandi/Rupak variation, long bols fit mobile cells, reload keeps the current view |
 
 ### When to propose a new release
 Bob must propose a new GitHub release when **any of these thresholds are reached**:

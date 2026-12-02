@@ -28,7 +28,7 @@ Interactive practice system for Dholak with a high-precision metronome, session 
 | Rupak | 7 | 3+2+2 | 5 |
 | Keherwa | 8 | 4+4 | 17 |
 | Ektal | 12 | 2+2+2+2+2+2 | 3 |
-| Deepchandi | 14 | 3+4+3+4 | 5 |
+| Deepchandi | 14 | 3+4+3+4 | 6 |
 | Addha | 16 | 4+4+4+4 | 3 |
 | Teental | 16 | 4+4+4+4 | 4 |
 | Jhaptal | 10 | 2+3+2+3 | 2 |
@@ -61,6 +61,8 @@ Each taal includes: matra table with Taali/Khali markers, variations with tutori
 - **Screen stays on** during a Riyaz block and while the metronome or a lehra plays
 - **Recordings survive interruptions**: takes are saved every 5 s, so a reload or a locked phone keeps what was recorded
 - **Take player**: skip back/forward 5 s, a large seek bar and playback speed (0.5×–1.5×) when reviewing a take
+- **Empty takes caught**: a take that recorded no audio is discarded with a warning instead of being saved silent
+- **Reload keeps your place**: refreshing the page (or switching language) returns to the view you were on
 - Weekly practice bar chart with trend line
 - **Compare view**: Prashant vs Meera side-by-side with dual trend lines, distribution donuts and medals
 - Consecutive-day streak, weekly streak, total minutes, taals practised
