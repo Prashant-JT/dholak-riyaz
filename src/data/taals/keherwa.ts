@@ -598,6 +598,28 @@ export const keherwa: Taal = {
             tutorials: ['https://www.youtube.com/watch?v=fS9PdetOo6Y'],
             description: '4 beats + 4 beats — theka rápido con thapki y ghisa',
             description_en: '4 beats + 4 beats — fast theka with thapki and ghisa'
+        },
+        {
+            name: 'Laggi 1 (Dha TirekiteTak TaGe Tirekite)',
+            name_en: 'Laggi 1 (Dha TirekiteTak TaGe Tirekite)',
+            group: 'laggi',
+            rows: [
+                [
+                    { matra: 1, bol: 'Dha',         technique: '' },
+                    { matra: 2, bol: 'TirekiteTak', technique: '' },
+                    { matra: 3, bol: 'TaGe',        technique: '' },
+                    { matra: 4, bol: 'Tirekite',    technique: '' }
+                ],
+                [
+                    { matra: 5, bol: 'Ta',          technique: '' },
+                    { matra: 6, bol: 'TirekiteTak', technique: '' },
+                    { matra: 7, bol: 'TaGe',        technique: '' },
+                    { matra: 8, bol: 'Tirekite',    technique: '' }
+                ]
+            ],
+            tutorials: ['https://www.youtube.com/watch?v=_7liupukDpY'],
+            description: '4 + 4 — Dha TirekiteTak TaGe Tirekite / Ta TirekiteTak TaGe Tirekite',
+            description_en: '4 + 4 — Dha TirekiteTak TaGe Tirekite / Ta TirekiteTak TaGe Tirekite'
         }
     ]
 };

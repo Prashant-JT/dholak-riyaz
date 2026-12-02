@@ -11,6 +11,9 @@ import type { View, Taal, TaalVariation, Matra } from '../types.js';
 /** Bol words this long get the cell-scaled mobile font (see .bol-text--long). */
 const LONG_BOL_CHARS = 5;
 
+type VariationKind = 'variation' | 'laggi' | 'tirekite';
+type VariationFilter = 'all' | 'variation' | 'laggi';
+
 export class TaalView implements View {
     private taalData: Taal;
     private taalId: string;
@@ -50,77 +53,7 @@ export class TaalView implements View {
         
         // Variations (if exist)
         if (this.taalData.variations && this.taalData.variations.length > 0) {
-            const normal  = this.taalData.variations.filter(v => !v.special);
-            const special = this.taalData.variations.filter(v => v.special);
-
-            // Search bar (only when there are variations)
-            const searchWrapper = createElement('div', { className: 'songs-search-wrapper mb-6' });
-            const searchInput = createElement('input', {
-                type: 'text',
-                className: 'songs-search-input',
-                placeholder: t('taal.searchPlaceholder')
-            }) as HTMLInputElement;
-            searchWrapper.appendChild(searchInput);
-            section.appendChild(searchWrapper);
-
-            // Empty state message
-            const emptyMsg = createElement('p', {
-                className: 'text-muted text-center py-6',
-                style: { display: 'none' }
-            }, t('taal.searchEmpty'));
-            section.appendChild(emptyMsg);
-
-            // Render variation cards and tag them with searchable text
-            const variationCards: HTMLElement[] = [];
-
-            normal.forEach(variation => {
-                const vName = isEn ? (variation.name_en ?? variation.name) : variation.name;
-                const vDesc = isEn ? (variation.description_en ?? variation.description) : variation.description;
-                const card = this.createTaalCard(vName, variation.rows, vDesc, variation, isEn);
-                card.dataset['search'] = this.buildSearchIndex(variation);
-                section.appendChild(card);
-                variationCards.push(card);
-            });
-
-            let specialDivider: HTMLElement | null = null;
-            if (special.length > 0) {
-                specialDivider = createElement('div', { className: 'filler-special-divider' });
-                specialDivider.appendChild(createElement('span', { className: 'filler-special-label' }, t('taal.specialDivider')));
-                section.appendChild(specialDivider);
-
-                special.forEach(variation => {
-                    const vName = isEn ? (variation.name_en ?? variation.name) : variation.name;
-                    const vDesc = isEn ? (variation.description_en ?? variation.description) : variation.description;
-                    const card = this.createTaalCard(vName, variation.rows, vDesc, variation, isEn);
-                    card.dataset['search'] = this.buildSearchIndex(variation);
-                    section.appendChild(card);
-                    variationCards.push(card);
-                });
-            }
-
-            // Filter logic
-            searchInput.addEventListener('input', () => {
-                const query = searchInput.value.trim().toLowerCase();
-                let anyVisible = false;
-
-                variationCards.forEach(card => {
-                    const index = (card.dataset['search'] ?? '').toLowerCase();
-                    const visible = query === '' || index.includes(query);
-                    card.style.display = visible ? '' : 'none';
-                    if (visible) anyVisible = true;
-                });
-
-                // Hide special divider if all special cards are hidden
-                if (specialDivider) {
-                    const anySpecialVisible = special.some((_, i) => {
-                        const card = variationCards[normal.length + i];
-                        return card && card.style.display !== 'none';
-                    });
-                    specialDivider.style.display = anySpecialVisible ? '' : 'none';
-                }
-
-                (emptyMsg as HTMLElement).style.display = anyVisible ? 'none' : '';
-            });
+            this.appendVariations(section, this.taalData.variations, isEn);
         }
         
         section.appendChild(this.createTip());
@@ -184,6 +117,88 @@ export class TaalView implements View {
         return groups;
     }
     
+    /**
+     * Variation cards in order: untagged, laggis, then the tirekite exercises after their divider.
+     * Filter chips (All / Variations / Laggis, only when the taal has a laggi) combine with the search box.
+     */
+    private appendVariations(section: HTMLElement, variations: TaalVariation[], isEn: boolean): void {
+        const kindOf = (v: TaalVariation): VariationKind => v.group ?? 'variation';
+        const ordered = (['variation', 'laggi', 'tirekite'] as const)
+            .flatMap(kind => variations.filter(v => kindOf(v) === kind));
+        let activeFilter: VariationFilter = 'all';
+
+        // Filter chips (only when there is something to filter)
+        const chips: HTMLButtonElement[] = [];
+        if (variations.some(v => v.group === 'laggi')) {
+            const chipRow = createElement('div', { className: 'variation-filter mb-4' });
+            const labels: Record<VariationFilter, string> = {
+                all: t('taal.filterAll'), variation: t('taal.filterVariations'), laggi: t('taal.filterLaggis'),
+            };
+            (Object.keys(labels) as VariationFilter[]).forEach(filter => {
+                const chip = createElement('button', {
+                    type: 'button', className: 'variation-filter__chip', 'data-filter': filter,
+                }, labels[filter]) as HTMLButtonElement;
+                chip.addEventListener('click', () => { activeFilter = filter; applyFilter(); });
+                chips.push(chip);
+                chipRow.appendChild(chip);
+            });
+            section.appendChild(chipRow);
+        }
+
+        // Search bar
+        const searchWrapper = createElement('div', { className: 'songs-search-wrapper mb-6' });
+        const searchInput = createElement('input', {
+            type: 'text',
+            className: 'songs-search-input',
+            placeholder: t('taal.searchPlaceholder')
+        }) as HTMLInputElement;
+        searchWrapper.appendChild(searchInput);
+        section.appendChild(searchWrapper);
+
+        // Empty state message
+        const emptyMsg = createElement('p', { className: 'text-muted text-center py-6 hidden' }, t('taal.searchEmpty'));
+        section.appendChild(emptyMsg);
+
+        // Cards, tagged with their kind and searchable text
+        let tirekiteDivider: HTMLElement | null = null;
+        const cards = ordered.map(variation => {
+            if (kindOf(variation) === 'tirekite' && !tirekiteDivider) {
+                tirekiteDivider = createElement('div', { className: 'filler-special-divider' });
+                tirekiteDivider.appendChild(createElement('span', { className: 'filler-special-label' }, t('taal.groupTirekite')));
+                section.appendChild(tirekiteDivider);
+            }
+            const vName = isEn ? (variation.name_en ?? variation.name) : variation.name;
+            const vDesc = isEn ? (variation.description_en ?? variation.description) : variation.description;
+            const card = this.createTaalCard(vName, variation.rows, vDesc, variation, isEn);
+            card.dataset['search'] = this.buildSearchIndex(variation).toLowerCase();
+            section.appendChild(card);
+            return { card, kind: kindOf(variation) };
+        });
+
+        const applyFilter = (): void => {
+            const query = searchInput.value.trim().toLowerCase();
+            let anyVisible = false;
+            let anyTirekiteVisible = false;
+            cards.forEach(({ card, kind }) => {
+                const visible = (activeFilter === 'all' || kind === activeFilter)
+                    && (query === '' || (card.dataset['search'] ?? '').includes(query));
+                card.classList.toggle('hidden', !visible);
+                if (visible) anyVisible = true;
+                if (visible && kind === 'tirekite') anyTirekiteVisible = true;
+            });
+            tirekiteDivider?.classList.toggle('hidden', !anyTirekiteVisible);
+            emptyMsg.classList.toggle('hidden', anyVisible);
+            chips.forEach(chip => {
+                const active = chip.dataset['filter'] === activeFilter;
+                chip.classList.toggle('is-active', active);
+                chip.setAttribute('aria-pressed', String(active));
+            });
+        };
+
+        searchInput.addEventListener('input', applyFilter);
+        applyFilter();
+    }
+
     private createTaalCard(title: string, rows: Matra[][], description?: string, variation?: TaalVariation, isEn = false): HTMLElement {
         const card = createElement('div', { className: 'card p-8 mb-6' });
         

@@ -34,6 +34,7 @@ Interactive practice system for Dholak with a high-precision metronome, session 
 | Jhaptal | 10 | 2+3+2+3 | 2 |
 
 Each taal includes: matra table with Taali/Khali markers, variations with tutorials/songs, visual vibhag dividers, and 🟡/🔵 Thapki/Ghisa visual indicators.
+Variations can be filtered by **Variations / Laggis** (chips shown when the taal has laggis) and searched by name, song or bol.
 
 ### 🎼 Kaydas & Fillers
 - **8 Kaydas** with variations (Teental, Keherwa, Dadra)
@@ -52,6 +53,7 @@ Each taal includes: matra table with Taali/Khali markers, variations with tutori
 - Share your session via URL (hash-encoded)
 - Per-block timer with free mode and countdown mode
 - Per-block audio recording and comment — kept takes are uploaded to Supabase Storage when the session is saved
+- During a block, if the taal has laggis, pick one to read its bols under the variation (kept on reload, not saved to the history)
 
 ### 📊 Statistics (Supabase)
 - Session history saved to a real database (Supabase) — multi-user (Prashant + Meera)
@@ -153,6 +155,7 @@ Dholak/
 │           ├── wizardDraft.ts
 │           ├── wizardStep1.ts  # Session configuration
 │           ├── wizardStep2.ts  # Block-by-block practice
+│           ├── laggiAid.ts     # Laggi reading aid in step 2
 │           └── wizardStep3.ts  # Summary & save
 ├── dist/                       # Compiled JavaScript (generated)
 ├── css/

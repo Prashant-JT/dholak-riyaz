@@ -5,6 +5,7 @@
 
 import { createElement, variationLabel, MAIN_PATTERN_NAME, lehrasForTaal, fillLehraSelect, parseBpm } from '../../core/utils.js';
 import { TAALS } from '../../data/taals/index.js';
+import { fillVariationOptions } from './variationOptions.js';
 import { CONFIG } from '../../core/config.js';
 import { ACTIVE_TAAL_IDS, songsForTaal } from '../../data/taals/lookup.js';
 import { KAYDAS } from '../../data/kaydas.js';
@@ -533,11 +534,7 @@ function createPracticeBlockForm(existingBlocks: SessionBlock[], cb: Step1Callba
     };
 
     const refreshVariations = (taalId: string) => {
-        varSelect.innerHTML = '';
-        varSelect.appendChild(createElement('option', { value: '__main__' }, t('step1.blockPatternMain')) as HTMLOptionElement);
-        (TAALS[taalId]?.variations ?? []).forEach(v => {
-            if (!v.special) varSelect.appendChild(createElement('option', { value: v.name }, v.name) as HTMLOptionElement);
-        });
+        fillVariationOptions(varSelect, taalId);
         bolPreview.textContent = getBolsPreview(taalId, varSelect.value);
     };
 

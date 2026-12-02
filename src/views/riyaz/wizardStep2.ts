@@ -4,8 +4,9 @@
  * and the next / finish button.
  */
 
-import { createElement, applyBolIndicators, bolsHaveIndicators, createBolIndicatorsLegend, chunkArray, VIBHAG_DIVIDERS, MAIN_PATTERN_NAME, variationLabel, lehrasForTaal, fillLehraSelect, isMobileLayout, parseBpm } from '../../core/utils.js';
+import { createElement, applyBolIndicators, bolsHaveIndicators, createBolIndicatorsLegend, chunkArray, MAIN_PATTERN_NAME, variationLabel, lehrasForTaal, fillLehraSelect, isMobileLayout, parseBpm } from '../../core/utils.js';
 import { TAALS } from '../../data/taals/index.js';
+import { fillVariationOptions } from './variationOptions.js';
 import { CONFIG } from '../../core/config.js';
 import { ACTIVE_TAAL_IDS, songsForTaal } from '../../data/taals/lookup.js';
 import { KAYDAS } from '../../data/kaydas.js';
@@ -19,6 +20,8 @@ import { renderRecordingZone, releaseRecorders } from './recordingZone.js';
 import { renderBlockNote } from './blockNote.js';
 import { keepScreenOn } from '../../core/wakeLock.js';
 import { formatTime } from './formatTime.js';
+import { renderBolGrid } from './bolGrid.js';
+import { renderLaggiAid } from './laggiAid.js';
 
 export { releaseRecorders } from './recordingZone.js';
 
@@ -139,7 +142,10 @@ export function renderStep2(
     container.appendChild(timerCard);
 
     // Bols first: they are what the player reads while playing; video/metronome below
-    container.appendChild(renderPatternZone(block));
+    const patternZone = renderPatternZone(block);
+    const laggiAid = renderLaggiAid(block, () => saveSessionDraft(sessionState, blockStartTime));
+    if (laggiAid) patternZone.appendChild(laggiAid);
+    container.appendChild(patternZone);
     container.appendChild(renderSupportZone(block, cb));
 
     if (block.type === 'pickup' || block.supportType !== 'metronome') {
@@ -521,31 +527,7 @@ function renderPatternZone(block: SessionBlock): HTMLElement {
     }
 
     const taalBeats = block.taalId ? (TAALS[block.taalId]?.beats ?? 0) : 0;
-    rows.forEach((row, rowIndex) => {
-        const rowDiv = createElement('div', { className: `taal-row-separator ${rowIndex > 0 ? 'mt-6' : ''}` });
-        const grid = createElement('div', {
-            className: 'grid gap-4 pt-6',
-            style: { gridTemplateColumns: `repeat(${row.length}, minmax(0, 1fr))` }
-        });
-        row.forEach((matra: Matra) => {
-            const cell = createElement('div', { className: 'bol-cell' });
-            // Apply orange right-border dividers on desktop (same logic as taals view)
-            if (!isMobileLayout() && VIBHAG_DIVIDERS[taalBeats]?.includes(matra.matra)) {
-                cell.style.borderRight = '4px solid var(--orange-500)';
-                cell.style.paddingRight = '0.5rem';
-            }
-            cell.appendChild(createElement('div', { className: 'matra-number mono-font' }, `M${matra.matra}`));
-            const bolEl = createElement('div', { className: 'bol-text' });
-            applyBolIndicators(bolEl, matra.bol);
-            cell.appendChild(bolEl);
-            if (matra.technique === 'Taali' || matra.technique === 'Khali' || matra.technique === 'Bhari') {
-                cell.appendChild(createElement('span', { className: 'technique-badge' }, matra.technique));
-            }
-            grid.appendChild(cell);
-        });
-        rowDiv.appendChild(grid);
-        card.appendChild(rowDiv);
-    });
+    card.appendChild(renderBolGrid(rows, taalBeats));
 
     return card;
 }
@@ -733,19 +715,7 @@ function renderEditPanel(
     };
 
     const refreshVariations = (taalId: string, currentVarName?: string) => {
-        varSelect.innerHTML = '';
-        varSelect.appendChild(createElement('option', { value: '__main__' }, t('step1.blockPatternMain')) as HTMLOptionElement);
-        (TAALS[taalId]?.variations ?? []).forEach(v => {
-            if (!v.special) {
-                const opt = createElement('option', { value: v.name }, v.name) as HTMLOptionElement;
-                if (v.name === (currentVarName ?? block.variationName)) opt.selected = true;
-                varSelect.appendChild(opt);
-            }
-        });
-        // Pre-select main pattern if it was the current block's variation
-        if ((currentVarName ?? block.variationName) === MAIN_PATTERN_NAME || (currentVarName ?? block.variationName) === t('step1.blockPatternMain')) {
-            (varSelect.options[0] as HTMLOptionElement).selected = true;
-        }
+        fillVariationOptions(varSelect, taalId, currentVarName ?? block.variationName);
         bolPreview.textContent = getBolsPreview(taalId, varSelect.value);
     };
     refreshVariations(taalSelect.value);

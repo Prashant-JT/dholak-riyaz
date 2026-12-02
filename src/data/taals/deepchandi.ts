@@ -199,6 +199,7 @@ export const deepchandi: Taal = {
         {
             name: 'Laagi Deepchandi/Rupak',
             name_en: 'Laagi Deepchandi/Rupak',
+            group: 'laggi',
             rows: [
                 [
                     { matra: 1,  bol: 'Dha',          technique: 'Taali' },

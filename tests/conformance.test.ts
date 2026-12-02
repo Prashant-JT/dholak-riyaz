@@ -50,7 +50,7 @@ const BASELINE: Record<string, { style?: number; any?: number }> = {
     'src/views/riyaz/sessionWizard.ts':   { style: 5 },
     'src/views/riyaz/wizardDraft.ts':     { style: 2 },
     'src/views/riyaz/wizardStep1.ts':     { style: 8 },
-    'src/views/riyaz/wizardStep2.ts':     { style: 24 },
+    'src/views/riyaz/wizardStep2.ts':     { style: 21 },
     'src/views/riyaz/wizardStep3.ts':     { style: 22 },
     'src/views/songs.ts':                 { style: 1 },
     'src/views/stats.ts':                 { style: 24, any: 3 },
@@ -62,13 +62,13 @@ const BASELINE: Record<string, { style?: number; any?: number }> = {
     'src/views/stats/statsMedalsUI.ts':   { style: 5 },
     'src/views/stats/statsReviewsUI.ts':  { style: 5 },
     'src/views/stats/statsStorageUI.ts':  { style: 1 },
-    'src/views/taals.ts':                 { style: 7, any: 1 },
+    'src/views/taals.ts':                 { style: 3, any: 1 },
 };
 
 /** AGENTS.md "File size budget" hard limits, with today's oversize files frozen. */
 const HARD_LIMIT = { view: 800, logic: 500, types: 150 };
 const SIZE_BASELINE: Record<string, number> = {
-    'src/views/riyaz/wizardStep2.ts': 897,
+    'src/views/riyaz/wizardStep2.ts': 867,
     'src/types.ts': 249,
 };
 

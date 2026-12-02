@@ -174,7 +174,7 @@ export const dadra: Taal = {
         {
             name: 'Tirekite Take',
             name_en: 'Tirekite Take',
-            special: true,
+            group: 'tirekite',
             rows: [
                 [
                     { matra: 1, bol: 'Ti', technique: '' },
@@ -220,7 +220,7 @@ export const dadra: Taal = {
         {
             name: 'Take Tirekite',
             name_en: 'Take Tirekite',
-            special: true,
+            group: 'tirekite',
             rows: [
                 [
                     { matra: 1, bol: 'Ta', technique: '' },
@@ -336,6 +336,23 @@ export const dadra: Taal = {
             songs: [
                 { title: 'Abhi Na Jao Chhod Kar', url: 'https://www.youtube.com/watch?v=qRWozIldyDM' }
             ]
+        },
+        {
+            name: 'Laggi 1 (Dha Tirekite Ta Tirekite)',
+            name_en: 'Laggi 1 (Dha Tirekite Ta Tirekite)',
+            group: 'laggi',
+            rows: [
+                [
+                    { matra: 1, bol: 'Dha',      technique: '' },
+                    { matra: 2, bol: 'Tirekite', technique: '' },
+                    { matra: 3, bol: 'Ta',       technique: '' },
+                    { matra: 4, bol: 'Tirekite', technique: '' },
+                    { matra: 5, bol: 'Dha',      technique: '' },
+                    { matra: 6, bol: 'Tirekite', technique: '' }
+                ]
+            ],
+            description: '3 + 3 — Dha Tirekite Ta / Tirekite Dha Tirekite',
+            description_en: '3 + 3 — Dha Tirekite Ta / Tirekite Dha Tirekite'
         }
     ],
     tip: {

@@ -84,7 +84,7 @@ export function seedDefaultTemplates(): void {
 
 // ─── URL share serialisation ──────────────────────────────────────────────────
 
-type ShareableBlock = Omit<SessionBlock, 'durationSecs' | 'completedAt' | 'cyclesCompleted' | 'bpmEnd' | 'note'>;
+type ShareableBlock = Omit<SessionBlock, 'durationSecs' | 'completedAt' | 'cyclesCompleted' | 'bpmEnd' | 'note' | 'laggiName'>;
 
 export function blocksToHash(name: string, blocks: ShareableBlock[]): string {
     return btoa(encodeURIComponent(JSON.stringify({ name, blocks })));

@@ -76,6 +76,36 @@ describe('TAALS data integrity', () => {
     });
 });
 
+// ── LAGGIS ────────────────────────────────────────────────────────────────────
+
+describe('laggis', () => {
+    const LAGGI_1 = 'Laggi 1 (Dha TirekiteTak TaGe Tirekite)';
+
+    it('Deepchandi, Keherwa and Dadra each have a laggi', () => {
+        expect(TAALS.deepchandi.variations?.some(v => v.group === 'laggi')).toBe(true);
+        expect(TAALS.dadra.variations?.some(v => v.group === 'laggi')).toBe(true);
+        expect(TAALS.keherwa.variations?.some(v => v.group === 'laggi')).toBe(true);
+    });
+
+    it('Keherwa Laggi 1 has the bols from the tutorial', () => {
+        const v = TAALS.keherwa.variations?.find(x => x.name === LAGGI_1);
+        expect(v?.rows.map(r => r.map(m => m.bol))).toEqual([
+            ['Dha', 'TirekiteTak', 'TaGe', 'Tirekite'], ['Ta', 'TirekiteTak', 'TaGe', 'Tirekite']]);
+        expect(v?.tutorials).toEqual(['https://www.youtube.com/watch?v=_7liupukDpY']);
+    });
+
+    it('Dadra Laggi 1 is Dha Tirekite Ta Tirekite Dha Tirekite', () => {
+        const v = TAALS.dadra.variations?.find(x => x.group === 'laggi');
+        expect(v?.name).toBe('Laggi 1 (Dha Tirekite Ta Tirekite)');
+        expect(v?.rows.map(r => r.map(m => m.bol))).toEqual([['Dha', 'Tirekite', 'Ta', 'Tirekite', 'Dha', 'Tirekite']]);
+    });
+
+    it('Dadra keeps its two tirekite exercises', () => {
+        expect(TAALS.dadra.variations?.filter(v => v.group === 'tirekite').map(v => v.name))
+            .toEqual(['Tirekite Take', 'Take Tirekite']);
+    });
+});
+
 // ── SONGS ─────────────────────────────────────────────────────────────────────
 
 describe('SONGS data integrity', () => {

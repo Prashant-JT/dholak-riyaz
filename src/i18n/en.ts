@@ -151,7 +151,10 @@ export const en: Strings = {
         songsTitle:         'Songs',
         tutorialsTitle:     'Tutorials',
         tutorialN:          (n: number) => `Tutorial ${n}`,
-        specialDivider:     '✦ Tirekite',
+        groupTirekite:      '✦ Tirekite',
+        filterAll:          'All',
+        filterVariations:   'Variations',
+        filterLaggis:       'Laggis',
     },
 
     fillers: {
@@ -225,6 +228,8 @@ export const en: Strings = {
     },
 
     step2: {
+        laggiLabel:     'Laggi',
+        laggiNone:      '— none —',
         freeTimer:         'Free timer',
         taalLabel:         'Taal',
         cyclesLabel:       'Cycles:',

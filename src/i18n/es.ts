@@ -156,7 +156,10 @@ export const es = {
         songsTitle:         'Canciones',
         tutorialsTitle:     'Tutoriales',
         tutorialN:          (n: number) => `Tutorial ${n}`,
-        specialDivider:     '✦ Tirekite',
+        groupTirekite:      '✦ Tirekite',
+        filterAll:          'Todas',
+        filterVariations:   'Variaciones',
+        filterLaggis:       'Laggis',
     },
 
     // ── Fillers / Pickups ─────────────────────────────────────────────────────
@@ -233,6 +236,8 @@ export const es = {
 
     // ── Riyaz session — Step 2 ─────────────────────────────────────────────────
     step2: {
+        laggiLabel:     'Laggi',
+        laggiNone:      '— ninguna —',
         freeTimer:         'Cronómetro libre',
         taalLabel:         'Taal',
         cyclesLabel:       'Ciclos:',

@@ -156,6 +156,9 @@ Dholak/
 │           ├── recordingZone.ts    # Per-block recorder UI (record, preview, keep, download)
 │           ├── blockNote.ts        # Per-block comment field (step 2 and step 3)
 │           ├── formatTime.ts       # mm:ss formatting shared by step 2, step 3 and recordings
+│           ├── variationOptions.ts # Variation dropdown (step 1 + step 2 edit): main pattern + variations (no laggis/tirekite)
+│           ├── bolGrid.ts          # Step 2 bol grid (variation and laggi)
+│           ├── laggiAid.ts         # Step 2 laggi reading aid (draft only, never saved)
 │           ├── wizardStep1.ts
 │           ├── wizardStep2.ts
 │           └── wizardStep3.ts
@@ -431,6 +434,20 @@ export const VIBHAG_DIVIDERS: Record<number, number[]> = {
 `getVibhagStructure()` in `src/views/taals.ts` splits each row **by matra number** using the same `VIBHAG_DIVIDERS` entry, so it works whether a row holds a full cycle or half a cycle and never produces empty groups. Taals without an entry fall back to groups of 4.
 
 > If not added to `VIBHAG_DIVIDERS`, the orange vertical lines will not appear on desktop and mobile vibhags fall back to groups of 4.
+
+---
+
+## 🥁 Data Conventions: Laggis and Tirekite exercises (`group`)
+
+A variation can carry `group` (`src/types.ts` → `TaalVariation`):
+
+| `group` | Taal view | Riyaz dropdown | Step 2 |
+|---|---|---|---|
+| _(none)_ | "Variations" chip | listed | — |
+| `'laggi'` | "Laggis" chip (chips appear only when the taal has a laggi) | not listed (chosen inside the block) | offered in the laggi reading aid under the variation's bols |
+| `'tirekite'` | only under "All", after the "✦ Tirekite" divider | never listed | — |
+
+Add a new laggi as a normal variation in `src/data/taals/<taal>.ts` with `group: 'laggi'` — nothing else to touch. Never rename an existing variation: sessions store its `name` as `variation_name`.
 
 ---
 

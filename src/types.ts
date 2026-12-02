@@ -45,7 +45,7 @@ export interface TaalVariation {
     songs?: Song[];
     tutorials?: string[];
     notes?: string[];
-    special?: boolean;  // Pedagogical/special variation, shown at the end with a divider
+    group?: 'laggi' | 'tirekite';  // laggi: own filter chip; tirekite: exercise shown at the end with a divider
     name_en?: string;
     description_en?: string;
     notes_en?: string[];
@@ -132,7 +132,6 @@ export interface Filler {
     patterns: FillerPattern[];
 }
 
-
 // ── CONFIG TYPES ─────────────────────────────────────────────────────────────
 
 export interface MetronomeConfig {
@@ -216,6 +215,7 @@ export interface SessionBlock {
     taalId?: string;
     taalName?: string;
     variationName?: string;         // 'Patrón Principal' or variation name
+    laggiName?: string;             // step 2 reading aid only — kept in the draft, never saved
     tutorialUrl?: string;           // first tutorial URL of the selected variation (metronome only)
     supportType?: 'metronome' | 'song' | 'lehra';
     supportRef?: string;            // song title or lehra label
