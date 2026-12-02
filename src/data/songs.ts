@@ -641,7 +641,7 @@ export const SONGS: Song[] = [
         title: "Sun Sahiba Sun Pyaar Ki Dhun",
         artist: "Bollywood",
         taal: "Keherwa (8 beats)",
-        youtubeUrl: "https://www.youtube.com/watch?v=Wz1VegYh0GM"
+        youtubeUrl: "https://www.youtube.com/watch?v=-7h5GGjsrgo"
     },
     {
         title: "Ek Radha Ek Meera",
