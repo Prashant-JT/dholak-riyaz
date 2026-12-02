@@ -8,6 +8,9 @@ import { TAALS } from '../data/taals/index.js';
 import { t, getLang } from '../i18n/index.js';
 import type { View, Taal, TaalVariation, Matra } from '../types.js';
 
+/** Bol words this long get the cell-scaled mobile font (see .bol-text--long). */
+const LONG_BOL_CHARS = 5;
+
 export class TaalView implements View {
     private taalData: Taal;
     private taalId: string;
@@ -225,6 +228,10 @@ export class TaalView implements View {
                 }, `M${matra.matra}`));
                 const bolTextEl = createElement('div', { className: 'bol-text' });
                 applyBolIndicators(bolTextEl, matra.bol);
+                // Words of 5+ letters (Tirekite, GeDha) do not fit a 4-matra vibhag on a phone
+                if ((bolTextEl.textContent ?? '').split(/\s+/).some(w => w.length >= LONG_BOL_CHARS)) {
+                    bolTextEl.classList.add('bol-text--long');
+                }
                 cell.appendChild(bolTextEl);
                 
                 // Only show badge on the main pattern (variation === undefined)

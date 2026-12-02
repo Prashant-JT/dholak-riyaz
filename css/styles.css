@@ -958,9 +958,24 @@ body.dark .text-indigo-900 { color: #c7d2fe; }
         margin-bottom: 0.25rem;
     }
     
-    .bol-text {
-        font-size: 1rem;
-        margin-bottom: 0.125rem;
+    /* Tighter gap and side padding so 4-matra vibhags keep readable cells */
+    .mobile-vibhag .grid {
+        gap: 0.5rem;
+    }
+
+    .mobile-vibhag .bol-cell {
+        padding-right: 0.25rem;
+        padding-left: 0.25rem;
+    }
+
+    /* Long bols (Tirekite, GeDha): scale with the cell so they fit instead of overflowing.
+       Short bols keep the base 1.5rem, readable from the instrument. */
+    .bol-cell {
+        container-type: inline-size;
+    }
+
+    .bol-cell .bol-text.bol-text--long {
+        font-size: clamp(0.8125rem, 20cqi, 1.5rem);
     }
     
     .technique-badge {

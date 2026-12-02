@@ -196,5 +196,31 @@ export const deepchandi: Taal = {
             description: '3+4+3+4 — Dha Te Te / Dha Dha Te Te / Dha Te Te / NaNa KeTe NaNa KeTe',
             tutorials: ['https://www.youtube.com/shorts/FIjx_CDM2P4']
         },
+        {
+            name: 'Laagi Deepchandi/Rupak',
+            name_en: 'Laagi Deepchandi/Rupak',
+            rows: [
+                [
+                    { matra: 1,  bol: 'Dha',          technique: 'Taali' },
+                    { matra: 2,  bol: 'Tirekite',     technique: '' },
+                    { matra: 3,  bol: 'TaTa',         technique: '' },
+                    { matra: 4,  bol: 'Tirekite',     technique: 'Taali' },
+                    { matra: 5,  bol: 'Ta',           technique: '' },
+                    { matra: 6,  bol: 'Tirekite Dha', technique: '' },
+                    { matra: 7,  bol: 'Dha Tirekite', technique: '' }
+                ],
+                [
+                    { matra: 8,  bol: 'Dha',          technique: 'Khali' },
+                    { matra: 9,  bol: 'Tirekite',     technique: '' },
+                    { matra: 10, bol: 'TaTa',         technique: '' },
+                    { matra: 11, bol: 'Tirekite',     technique: 'Taali' },
+                    { matra: 12, bol: 'Ta',           technique: '' },
+                    { matra: 13, bol: 'Tirekite Dha', technique: '' },
+                    { matra: 14, bol: 'Dha Tirekite', technique: '' }
+                ]
+            ],
+            description: 'Laggi de 7 matras (3+2+2, como Rupak) tocada dos veces por ciclo: Dha Tirekite TaTa / Tirekite Ta / Tirekite Dha Dha Tirekite',
+            description_en: '7-matra laggi (3+2+2, like Rupak) played twice per cycle: Dha Tirekite TaTa / Tirekite Ta / Tirekite Dha Dha Tirekite'
+        },
     ]
 };
