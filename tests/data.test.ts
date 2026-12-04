@@ -90,7 +90,7 @@ describe('laggis', () => {
     it('Keherwa Laggi 1 has the bols from the tutorial', () => {
         const v = TAALS.keherwa.variations?.find(x => x.name === LAGGI_1);
         expect(v?.rows.map(r => r.map(m => m.bol))).toEqual([
-            ['Dha', 'TirekiteTak', 'TaGe', 'Tirekite'], ['Ta', 'TirekiteTak', 'TaGe', 'Tirekite']]);
+            ['Dha', 'TirekiteTak', 'TaGe (thapki)', 'Tirekite'], ['Ta', 'TirekiteTak', 'TaGe (thapki)', 'Tirekite']]);
         expect(v?.tutorials).toEqual(['https://www.youtube.com/watch?v=_7liupukDpY']);
     });
 

@@ -607,19 +607,45 @@ export const keherwa: Taal = {
                 [
                     { matra: 1, bol: 'Dha',         technique: '' },
                     { matra: 2, bol: 'TirekiteTak', technique: '' },
-                    { matra: 3, bol: 'TaGe',        technique: '' },
+                    { matra: 3, bol: 'TaGe (thapki)', technique: '' },
                     { matra: 4, bol: 'Tirekite',    technique: '' }
                 ],
                 [
                     { matra: 5, bol: 'Ta',          technique: '' },
                     { matra: 6, bol: 'TirekiteTak', technique: '' },
-                    { matra: 7, bol: 'TaGe',        technique: '' },
+                    { matra: 7, bol: 'TaGe (thapki)', technique: '' },
                     { matra: 8, bol: 'Tirekite',    technique: '' }
                 ]
             ],
             tutorials: ['https://www.youtube.com/watch?v=_7liupukDpY'],
             description: '4 + 4 — Dha TirekiteTak TaGe Tirekite / Ta TirekiteTak TaGe Tirekite',
-            description_en: '4 + 4 — Dha TirekiteTak TaGe Tirekite / Ta TirekiteTak TaGe Tirekite'
+            description_en: '4 + 4 — Dha TirekiteTak TaGe Tirekite / Ta TirekiteTak TaGe Tirekite',
+            notes: ['Tihai: Dha TirekiteTak TaGe Tirekite DhaTi Dha (x3)'],
+            notes_en: ['Tihai: Dha TirekiteTak TaGe Tirekite DhaTi Dha (x3)']
+        },
+        {
+            name: 'Laggi 2 (Dhatin Tirekite Tagedhin Tirekite)',
+            name_en: 'Laggi 2 (Dhatin Tirekite Tagedhin Tirekite)',
+            group: 'laggi',
+            rows: [
+                [
+                    { matra: 1, bol: 'Dha',  technique: '' },
+                    { matra: 2, bol: 'Tin',  technique: '' },
+                    { matra: 3, bol: 'Tire', technique: '' },
+                    { matra: 4, bol: 'Kite', technique: '' }
+                ],
+                [
+                    { matra: 5, bol: 'TaGe', technique: '' },
+                    { matra: 6, bol: 'Dhin', technique: '' },
+                    { matra: 7, bol: 'Tire', technique: '' },
+                    { matra: 8, bol: 'Kite', technique: '' }
+                ]
+            ],
+            tutorials: ['https://www.youtube.com/watch?v=_7liupukDpY'],
+            description: '4 + 4 — Dhatin Tirekite / Tagedhin Tirekite',
+            description_en: '4 + 4 — Dhatin Tirekite / Tagedhin Tirekite',
+            notes: ['El Tin (M2) y el Dhin (M6) llevan thapki.', 'Tihai: Dhatin Tirekite DhaTi Dha (x3)'],
+            notes_en: ['Tin (M2) and Dhin (M6) use thapki.', 'Tihai: Dhatin Tirekite DhaTi Dha (x3)']
         }
     ]
 };
