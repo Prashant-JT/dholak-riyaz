@@ -26,7 +26,7 @@ Interactive practice system for Dholak with a high-precision metronome, session 
 |---|---|---|---|---|
 | Dadra | 6 | 3+3 | 12 | 1 |
 | Rupak | 7 | 3+2+2 | 3 | — |
-| Keherwa | 8 | 4+4 | 28 | 1 |
+| Keherwa | 8 | 4+4 | 28 | 2 |
 | Ektal | 12 | 2+2+2+2+2+2 | — | — |
 | Deepchandi | 14 | 3+4+3+4 | 5 | 1 |
 | Addha | 16 | 4+4+4+4 | — | — |
