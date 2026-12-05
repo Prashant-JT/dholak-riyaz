@@ -159,6 +159,7 @@ Dholak/
 │           ├── variationOptions.ts # Variation dropdown (step 1 + step 2 edit): main pattern + variations (no laggis/tirekite)
 │           ├── bolGrid.ts          # Step 2 bol grid (variation and laggi)
 │           ├── laggiAid.ts         # Step 2 laggi reading aid (draft only, never saved)
+│           ├── lehraRamp.ts        # Step 2 warm-up lehra speed ramp (YouTube IFrame API, beep on each step)
 │           ├── wizardStep1.ts
 │           ├── wizardStep2.ts
 │           └── wizardStep3.ts
@@ -657,7 +658,7 @@ Before considering a task complete, verify:
 
 - [ ] ✅ All `.ts` files compile without errors
 - [ ] ✅ `npm run build` runs successfully
-- [ ] ✅ `npm test` passes — all tests green (555 at v2.8.0). Includes `tests/conformance.test.ts`, which fails on new inline styles, new `any`, `dark:` classes or files over the size budget — fix the code, and **lower** its baseline when you remove a violation (never raise it)
+- [ ] ✅ `npm test` passes — all tests green (568 after the lehra speed ramp). Includes `tests/conformance.test.ts`, which fails on new inline styles, new `any`, `dark:` classes or files over the size budget — fix the code, and **lower** its baseline when you remove a violation (never raise it)
 - [ ] ✅ `dist/` folder exists with `.js` files
 - [ ] ✅ `index.html` loads `dist/app.js`
 - [ ] ✅ CSS has all required classes

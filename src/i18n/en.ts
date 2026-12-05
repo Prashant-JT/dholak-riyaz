@@ -228,6 +228,18 @@ export const en: Strings = {
     },
 
     step2: {
+        rampTitle:      'Lehra speed ramp',
+        rampFrom:       'From',
+        rampMax:        'Up to',
+        rampEvery:      'Every',
+        rampStep:       'Step',
+        rampMinutes:    (n: number) => `${n} min`,
+        rampStart:      '▶ Start ramp',
+        rampStop:       '■ Stop ramp (back to x1)',
+        rampIdle:       'Tap "Start ramp" and play the lehra. Only playback time counts.',
+        rampNext:       (time: string) => `Next speed-up in ${time}`,
+        rampAtMax:      'Top speed reached',
+        rampRejected:   (asked: string, real: string) => `YouTube did not accept ${asked} and is at ${real}`,
         laggiLabel:     'Laggi',
         laggiNone:      '— none —',
         freeTimer:         'Free timer',

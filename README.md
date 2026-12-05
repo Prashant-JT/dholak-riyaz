@@ -54,6 +54,7 @@ Variations can be filtered by **Variations / Laggis** (chips shown when the taal
 - Per-block timer with free mode and countdown mode
 - Per-block audio recording and comment — kept takes are uploaded to Supabase Storage when the session is saved
 - During a block, if the taal has laggis, pick one to read its bols under the variation (kept on reload, not saved to the history)
+- Warm-up lehra speed ramp: the lehra speeds up by itself (e.g. from x0.8 or x1 up to x1.4, +0.1 every 2 min of playback) with a double beep and a flash on each step
 
 ### 📊 Statistics (Supabase)
 - Session history saved to a real database (Supabase) — multi-user (Prashant + Meera)

@@ -236,6 +236,18 @@ export const es = {
 
     // ── Riyaz session — Step 2 ─────────────────────────────────────────────────
     step2: {
+        rampTitle:      'Subida de velocidad de la lehra',
+        rampFrom:       'Desde',
+        rampMax:        'Hasta',
+        rampEvery:      'Cada',
+        rampStep:       'Paso',
+        rampMinutes:    (n: number) => `${n} min`,
+        rampStart:      '▶ Empezar subida',
+        rampStop:       '■ Parar subida (vuelve a x1)',
+        rampIdle:       'Dale a «Empezar subida» y pon la lehra en marcha. Solo cuenta el tiempo en reproducción.',
+        rampNext:       (time: string) => `Siguiente subida en ${time}`,
+        rampAtMax:      'Velocidad máxima alcanzada',
+        rampRejected:   (asked: string, real: string) => `YouTube no aceptó ${asked} y está a ${real}`,
         laggiLabel:     'Laggi',
         laggiNone:      '— ninguna —',
         freeTimer:         'Cronómetro libre',

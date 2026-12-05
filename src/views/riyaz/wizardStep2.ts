@@ -22,6 +22,7 @@ import { keepScreenOn } from '../../core/wakeLock.js';
 import { formatTime } from './formatTime.js';
 import { renderBolGrid } from './bolGrid.js';
 import { renderLaggiAid } from './laggiAid.js';
+import { renderLehraRamp } from './lehraRamp.js';
 
 export { releaseRecorders } from './recordingZone.js';
 
@@ -252,7 +253,7 @@ function renderSupportZone(block: SessionBlock, cb: Step2Callbacks): HTMLElement
     } else if (block.type === 'warmup' || block.supportType === 'lehra' || block.supportType === 'song') {
         const url = block.type === 'warmup' ? (block.lehraUrl ?? '') : (block.supportUrl ?? '');
         if (url) {
-            card.appendChild(createElement('iframe', {
+            card.appendChild(block.type === 'warmup' ? renderLehraRamp(toEmbedUrl(url)) : createElement('iframe', {
                 src: toEmbedUrl(url),
                 style: { width: '100%', height: '220px', border: 'none', borderRadius: '8px' },
                 allowfullscreen: 'true'
@@ -588,7 +589,6 @@ function toEmbedUrl(url: string): string {
     // URLs can arrive via shared links: only allow https, never javascript:/data:
     return /^https:\/\//i.test(url) ? url : 'about:blank';
 }
-
 
 // ── Inline block edit panel during a session ─────────────────────────────────
 

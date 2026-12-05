@@ -39,6 +39,7 @@ import {
 import { renderStep3 } from './wizardStep3.js';
 import { clearRecordings } from './recordingDraft.js';
 import { releaseScreen } from '../../core/wakeLock.js';
+import { releaseLehraRamp } from './lehraRamp.js';
 
 export class SessionWizardView implements View {
     private container!: HTMLElement;
@@ -69,6 +70,7 @@ export class SessionWizardView implements View {
         stopTimer(cleanupCb);
         stopMetronome(cleanupCb);
         releaseRecorders();
+        releaseLehraRamp();
         void releaseScreen('riyaz');
     }
 
