@@ -13,6 +13,7 @@ import {
 } from './statsReviews.js';
 import { addReview, deleteReview, updateReviewScore } from './statsReviewsData.js';
 import { verifyPassword } from '../../core/auth.js';
+import { syncMedalAwards } from './medalsSync.js';
 
 // One listener scope per take: re-rendering aborts the previous player listeners
 const slotScopes = new WeakMap<HTMLElement, AbortController>();
@@ -162,6 +163,7 @@ function renderTakeReviews(
                     store.items = store.items.filter(r => r.id !== existing.id);
                 } else {
                     store.items = [...store.items, await addReview({ recording_path: path, author: who, kind: 'reaction', emoji })];
+                    syncMedalAwards();
                 }
                 rerender();
             } catch (err: unknown) {
@@ -226,6 +228,7 @@ function buildScoreRow(
                     store.items = store.items.map(r => (r.id === existing.id ? saved : r));
                 } else {
                     store.items = [...store.items, await addReview({ recording_path: path, author: who, kind: 'score', score: n })];
+                    syncMedalAwards();
                 }
                 rerender();
             } catch (err: unknown) {
@@ -335,6 +338,7 @@ function buildCommentForm(
         send.setAttribute('disabled', 'true');
         try {
             const saved = await addReview({ recording_path: path, author: who, kind: 'comment', body, at_secs: pinned });
+            syncMedalAwards();
             store.items = [...store.items, saved];
             rerender();
         } catch (err: unknown) {

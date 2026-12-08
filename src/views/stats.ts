@@ -32,6 +32,7 @@ import { buildKPIs, buildInsight, buildWeekCompare, cardEl, cardTitle, cardSub }
 import { buildHeatmap, buildHeatmapLegend } from './stats/statsHeatmap.js';
 import { buildHistoryCard, revealComment, sessionHasRecording } from './stats/statsHistory.js';
 import { takeLinkedComment } from '../components/navigation.js';
+import { syncMedalAwardsFrom } from './stats/medalsSync.js';
 import { buildNextMedalCard, buildMedalsCard } from './stats/statsMedalsUI.js';
 import { buildHeadToHead, buildCompareMedals } from './stats/statsCompareUI.js';
 
@@ -169,6 +170,11 @@ export class StatsView implements View {
 
             this.userData   = { prashant: p, meera: m };
             this.dataLoaded = true;
+            // Catch-up: medals earned while offline or before the feature existed (first run is silent)
+            if (failures === 0 && this.reviews.enabled) {
+                syncMedalAwardsFrom({ prashant: p.rawSessions, meera: m.rawSessions }, this.reviews.items)
+                    .catch((err: unknown) => console.warn('Medal awards sync:', err));
+            }
             // The user may have left Stats while the fetch was in flight
             if (!content.isConnected) return;
             const linked = this.openLinkedComment();

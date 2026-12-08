@@ -17,6 +17,7 @@ import { TAKE_LABEL_MAX } from './recordingZone.js';
 import { saveSessionDraft } from './wizardDraft.js';
 import { buildRecordingPath, uploadRecording } from '../../core/recordingStorage.js';
 import { verifyPassword } from '../../core/auth.js';
+import { syncMedalAwards } from '../stats/medalsSync.js';
 
 /** SHA-256 via the native Web Crypto API */
 export interface Step3Callbacks {
@@ -390,6 +391,7 @@ function showSaveModal(
         try {
             const { error } = await db.from('sessions').insert(records);
             if (error) throw error;
+            syncMedalAwards();   // new medals → Telegram (background, never blocks the save)
             overlay.remove();
             onSuccess();
         } catch (err) {
