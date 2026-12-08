@@ -157,7 +157,9 @@ Dholak/
 │       │   ├── ghostEngine.ts     # Ghost metronome: plan, mic onset detector, tempo and Sam judgement (pure)
 │       │   ├── ghostView.ts       # Ghost metronome game: settings, clicks + microphone, per-round result
 │       │   ├── rainEngine.ts      # Bol rain: waves, speed, points, lives (pure)
-│       │   └── rainView.ts        # Bol rain arcade game: falling lanes, guide then memory, local high score
+│       │   ├── rainView.ts        # Bol rain arcade game: falling lanes, guide then memory, local high score
+│       │   ├── pairsEngine.ts     # Theka pairs: deck (no two thekas that sound the same), flips, matches (pure)
+│       │   └── pairsView.ts       # Theka pairs card game: name ↔ theka cards, moves, time, local best
 │       └── riyaz/
 │           ├── sessionWizard.ts
 │           ├── wizardDraft.ts

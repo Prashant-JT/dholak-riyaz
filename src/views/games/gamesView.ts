@@ -9,6 +9,7 @@ import type { View } from '../../types.js';
 import { QuizGame } from './quizView.js';
 import { GhostGame } from './ghostView.js';
 import { RainGame } from './rainView.js';
+import { PairsGame } from './pairsView.js';
 
 interface Game {
     start(): void;
@@ -28,6 +29,7 @@ const GAMES: GameEntry[] = [
     { id: 'quiz',  theme: 'theme-show',  titleKey: 'games.quizTitle',  descKey: 'games.quizCard',  make: (s, exit) => new QuizGame(s, exit) },
     { id: 'ghost', theme: 'theme-rig',   titleKey: 'games.ghostTitle', descKey: 'games.ghostCard', make: (s, exit) => new GhostGame(s, exit) },
     { id: 'rain',  theme: 'theme-arcade', titleKey: 'games.rainTitle', descKey: 'games.rainCard', make: (s, exit) => new RainGame(s, exit) },
+    { id: 'pairs', theme: 'theme-table', titleKey: 'games.pairsTitle', descKey: 'games.pairsCard', make: (s, exit) => new PairsGame(s, exit) },
 ];
 
 export class MiniGamesView implements View {

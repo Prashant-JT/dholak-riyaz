@@ -6599,3 +6599,256 @@ body.dark .stats-block-audio {
         animation: none;
     }
 }
+
+/* theme-table — Parejas de thekas: a card table.
+   Green felt, cream cards with a red patterned back, a wooden rim. */
+.quiz-stage.theme-table,
+.games-menu__item.theme-table {
+    --show-deep: #0e3b26;
+    --show-panel: #145034;
+    --show-line: #d9b45a;
+    --show-gold: #f2cf6b;
+    --show-text: #fdf8ea;
+    --show-dim: #b8d8c3;
+    --show-right: #2e9e5b;
+    --show-wrong: #c0392b;
+    --card-cream: #fbf5e4;
+    --card-ink: #2a1d12;
+    --card-red: #9c1f2b;
+}
+
+.quiz-stage.theme-table {
+    background:
+        radial-gradient(ellipse at 50% 40%, #1b6b45 0%, var(--show-deep) 75%),
+        var(--show-deep);
+    border-radius: 22px;
+    box-shadow: inset 0 0 0 6px #5a3a1c, inset 0 0 0 8px #7a5228, inset 0 0 40px rgba(0, 0, 0, 0.45);
+}
+
+.games-menu__item.theme-table {
+    background: radial-gradient(ellipse at 50% 30%, #1b6b45 0%, var(--show-deep) 85%);
+    border: 3px solid #7a5228;
+    border-radius: 16px;
+}
+
+.theme-table .quiz-logo {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-style: italic;
+    color: var(--show-gold);
+    text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+}
+
+.games-menu__item.theme-table .games-menu__title {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-style: italic;
+    color: var(--show-gold);
+}
+
+.theme-table .quiz-logo__over,
+.theme-table .quiz-setup__label {
+    color: var(--show-dim);
+}
+
+.theme-table .quiz-answer {
+    color: var(--card-ink);
+    background: var(--card-cream);
+    border: 2px solid var(--show-line);
+    border-radius: 9999px;
+    clip-path: none;
+    font-family: Georgia, 'Times New Roman', serif;
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+}
+
+.theme-table .quiz-answer:hover:not([disabled]) {
+    background: #fff;
+}
+
+.theme-table select {
+    color: var(--show-text);
+    background: rgba(0, 0, 0, 0.2);
+    border-color: var(--show-line);
+}
+
+.pairs {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+}
+
+.pairs-hud {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-weight: 700;
+    color: var(--show-gold);
+}
+
+.pairs-msg {
+    min-height: 1.4em;
+    margin: 0;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-style: italic;
+    text-align: center;
+    color: var(--show-gold);
+}
+
+.pairs-record {
+    margin: 0;
+    font-weight: 700;
+    color: var(--show-gold);
+}
+
+/* Grid: 3 columns on phones, 4 from 768px */
+.pairs-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+}
+
+.pairs-grid.is-busy .pairs-card {
+    pointer-events: none;
+}
+
+.pairs-card {
+    min-height: 104px;
+    padding: 0;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    perspective: 700px;
+}
+
+.pairs-card__inner {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 104px;
+    transition: transform 0.35s ease;
+    transform-style: preserve-3d;
+}
+
+.pairs-card.is-up .pairs-card__inner,
+.pairs-card.is-matched .pairs-card__inner {
+    transform: rotateY(180deg);
+}
+
+.pairs-card__back,
+.pairs-card__face {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0.4rem;
+    border-radius: 10px;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+    backface-visibility: hidden;
+}
+
+/* Red back with a diamond lattice, framed in cream */
+.pairs-card__back {
+    background:
+        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.12) 0 4px, transparent 4px 12px),
+        repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.12) 0 4px, transparent 4px 12px),
+        var(--card-red);
+    border: 4px solid var(--card-cream);
+}
+
+.pairs-card__face {
+    gap: 0.2rem;
+    color: var(--card-ink);
+    background: var(--card-cream);
+    border: 2px solid var(--show-line);
+    transform: rotateY(180deg);
+}
+
+.pairs-card:focus-visible .pairs-card__back {
+    outline: 3px solid var(--show-gold);
+    outline-offset: 2px;
+}
+
+.pairs-card__taal {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--card-red);
+}
+
+.pairs-card__name {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+/* Theka on a card: bols per vibhag, the vibhag divider in red */
+.pairs-theka {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.15rem 0;
+}
+
+.pairs-vibhag {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15rem;
+    padding: 0 0.25rem;
+    border-right: 2px solid var(--card-red);
+}
+
+.pairs-vibhag:last-child {
+    border-right: none;
+}
+
+.pairs-bol {
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.pairs-card.is-matched .pairs-card__face {
+    border-color: var(--show-right);
+    box-shadow: 0 0 0 3px var(--show-right);
+    opacity: 0.85;
+}
+
+.pairs-card.is-matched {
+    cursor: default;
+}
+
+.pairs-card.is-miss .pairs-card__face {
+    border-color: var(--show-wrong);
+    box-shadow: 0 0 0 3px var(--show-wrong);
+}
+
+@media (min-width: 768px) {
+    .pairs-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0.75rem;
+    }
+
+    .pairs-card,
+    .pairs-card__inner {
+        min-height: 120px;
+    }
+
+    .pairs-bol {
+        font-size: 0.8rem;
+    }
+
+    .pairs-card__name {
+        font-size: 0.9rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pairs-card__inner {
+        transition: none;
+    }
+}
