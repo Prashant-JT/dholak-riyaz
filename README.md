@@ -60,6 +60,7 @@ Variations can be filtered by **Variations / Laggis** (chips shown when the taal
 - Session history saved to a real database (Supabase) — multi-user (Prashant + Meera)
 - Block recordings playable from the session history, so each player can listen to the other's practice
 - **Recording reviews**: 1–5 star score, quick reactions and comments pinned to a second of the take (tap to jump there); reviewer signs in once per device with their password
+- **Comment notifications**: a new comment sends the other person a Telegram message from the *Na TeTe Aviso* bot — who commented and a link that opens Stats on that comment (owner tab, session expanded, comment highlighted), never the comment itself (one message per comment). Set up with `scripts/telegram_notify.sql`
 - **Space used**: Supabase recordings and database usage with a days-until-full forecast and a warning from 80%
 - **Screen stays on** during a Riyaz block and while the metronome or a lehra plays
 - **Recordings survive interruptions**: takes are saved every 5 s, so a reload or a locked phone keeps what was recorded

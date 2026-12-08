@@ -30,7 +30,8 @@ import { computeMedals } from './stats/medals.js';
 import { C, mountCharts, mountCompareCharts, mountCumulativeChart } from './stats/statsCharts.js';
 import { buildKPIs, buildInsight, buildWeekCompare, cardEl, cardTitle, cardSub } from './stats/statsKPIs.js';
 import { buildHeatmap, buildHeatmapLegend } from './stats/statsHeatmap.js';
-import { buildHistoryCard } from './stats/statsHistory.js';
+import { buildHistoryCard, revealComment, sessionHasRecording } from './stats/statsHistory.js';
+import { takeLinkedComment } from '../components/navigation.js';
 import { buildNextMedalCard, buildMedalsCard } from './stats/statsMedalsUI.js';
 import { buildHeadToHead, buildCompareMedals } from './stats/statsCompareUI.js';
 
@@ -62,6 +63,7 @@ export class StatsView implements View {
     private compareChart: any = null;
     private reviews: ReviewStore = { enabled: false, items: [] };
     private storage: StorageUsage | null = null;
+    private focusPath: string | null = null;   // take of the linked comment, used by the next render only
 
     public render(): HTMLElement {
         // Each visit refetches: tabs stay locked until this render's data arrives
@@ -169,7 +171,9 @@ export class StatsView implements View {
             this.dataLoaded = true;
             // The user may have left Stats while the fetch was in flight
             if (!content.isConnected) return;
+            const linked = this.openLinkedComment();
             this.renderContent();
+            if (linked) requestAnimationFrame(() => revealComment(content, linked));
         } catch (err: unknown) {
             console.error('Error loading stats:', err);
             this.stopProgress?.();
@@ -210,7 +214,8 @@ export class StatsView implements View {
         const otherSessions = this.userData[otherUser]?.rawSessions ?? [];
 
         content.appendChild(buildKPIs(d));
-        content.appendChild(buildHistoryCard(d, this.reviews, () => this.renderContent()));
+        content.appendChild(buildHistoryCard(d, this.reviews, () => this.renderContent(), this.focusPath));
+        this.focusPath = null;
         content.appendChild(buildInsight(d));
         content.appendChild(buildWeekCompare(d));
         content.appendChild(this.buildWeeklyCard(d));
@@ -241,6 +246,24 @@ export class StatsView implements View {
             this.mountAllCharts(d);
             buildHeatmap(d);
         });
+    }
+
+    /**
+     * Notification link '#stats=<comment id>': switch to the tab of the take's owner and remember the take
+     * so the history opens on its page. Returns the comment id to reveal, or null.
+     */
+    private openLinkedComment(): string | null {
+        const id = takeLinkedComment();
+        const comment = id ? this.reviews.items.find(r => r.id === id && r.kind === 'comment') : undefined;
+        if (!comment) return null;
+        const owner = (['prashant', 'meera'] as const).find(u =>
+            (this.userData[u]?.rawSessions ?? []).some(s => sessionHasRecording(s, comment.recording_path)));
+        if (!owner) return null;
+        this.activeUser = owner;
+        this.focusPath  = comment.recording_path;
+        this.section.querySelectorAll<HTMLElement>('.stats-user-tab').forEach(b =>
+            b.classList.toggle('active', b.dataset.user === owner));
+        return comment.id;
     }
 
     // ── Weekly chart card with Weeks/Days toggle ──────────────────────────────

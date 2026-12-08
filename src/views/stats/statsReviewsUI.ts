@@ -249,7 +249,7 @@ function buildScoreRow(
 function buildComment(
     c: RecordingReview, audio: HTMLAudioElement | null, me: string | null, onDelete: () => void
 ): HTMLElement {
-    const li = createElement('li', { className: 'rec-review-comment' });
+    const li = createElement('li', { className: 'rec-review-comment', dataset: { reviewId: c.id } });
     const head = createElement('div', { className: 'rec-review-comment__head' });
     head.appendChild(createElement('span', { className: 'rec-review-comment__author' }, reviewerName(c.author)));
 

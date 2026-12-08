@@ -3970,6 +3970,16 @@ body.dark .storage-warn--critical {
     border-left: 2px solid var(--border-primary);
 }
 
+/* Comment opened from a notification link */
+.rec-review-comment.is-linked {
+    animation: rec-review-linked 2.6s ease;
+}
+
+@keyframes rec-review-linked {
+    0%, 55% { background: var(--orange-50); border-left-color: var(--orange-500); }
+    100%    { background: transparent; }
+}
+
 .rec-review-comment__head {
     display: flex;
     align-items: center;

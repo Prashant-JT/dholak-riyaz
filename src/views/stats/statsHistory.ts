@@ -17,7 +17,12 @@ import { enhanceAllAudio } from '../../components/audioPlayer.js';
 
 const GC_TZ = CONFIG.TIMEZONE;
 
-export function buildHistoryCard(d: UserStats, reviews: ReviewStore, onReviewerChange: () => void): HTMLElement {
+/**
+ * @param focusPath - recording to show on the first render (notification link): opens the page of its session
+ */
+export function buildHistoryCard(
+    d: UserStats, reviews: ReviewStore, onReviewerChange: () => void, focusPath: string | null = null
+): HTMLElement {
     const PAGE_SIZE = 5;
     const card = cardEl();
     card.appendChild(cardTitle(t('stats.historyTitle')));
@@ -136,7 +141,12 @@ export function buildHistoryCard(d: UserStats, reviews: ReviewStore, onReviewerC
 
     taalSel.addEventListener('change', applyFilters);
     monthSel.addEventListener('change', applyFilters);
-    applyFilters();
+
+    // First render: newest first, on the page of the linked take if any
+    const newestFirst = [...d.rawSessions].reverse();
+    const focusIdx = focusPath ? newestFirst.findIndex(s => sessionHasRecording(s, focusPath)) : -1;
+    currentPage = focusIdx > 0 ? Math.floor(focusIdx / PAGE_SIZE) : 0;
+    renderPage(newestFirst);
 
     return card;
 }
@@ -245,6 +255,29 @@ export function buildHistoryHTML(sessions: SupabaseSession[], monthNames: string
             </tr></thead>
             <tbody>${rows}</tbody>
         </table>`;
+}
+
+/** True when one of the session's blocks holds this recording. */
+export function sessionHasRecording(s: SupabaseSession, path: string): boolean {
+    return s.blocks.some(b => blockRecordings(b).some(r => r.path === path));
+}
+
+/**
+ * Opens the history row holding a comment, scrolls to it and flashes it.
+ * @returns false when the comment is not on screen (deleted, or the take was not found)
+ */
+export function revealComment(root: HTMLElement, reviewId: string): boolean {
+    const el = Array.from(root.querySelectorAll<HTMLElement>('.rec-review-comment'))
+        .find(c => c.dataset.reviewId === reviewId);
+    if (!el) return false;
+    // Same toggle as a tap on the session row (bindHistoryNotes)
+    const row = el.closest('tr.stats-detail-row')?.previousElementSibling;
+    const isOpen = row?.querySelector('.stats-expand-btn--open') !== null;
+    if (row instanceof HTMLElement && !isOpen) row.click();
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.classList.add('is-linked');
+    window.setTimeout(() => el.classList.remove('is-linked'), 2600);
+    return true;
 }
 
 /** Recordings of a block: the takes list, or the single legacy path from v2.4.0. */
