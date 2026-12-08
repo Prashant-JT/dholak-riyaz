@@ -6852,3 +6852,295 @@ body.dark .stats-block-audio {
         transition: none;
     }
 }
+
+/* theme-toy — Simón dice theka: a plastic electronic toy.
+   Light grey moulded case, big glossy colour buttons that light up, a black display strip. */
+.quiz-stage.theme-toy,
+.games-menu__item.theme-toy {
+    --show-deep: #2b2f36;
+    --show-panel: #3a3f48;
+    --show-line: #5c6370;
+    --show-gold: #ffd23f;
+    --show-text: #ffffff;
+    --show-dim: #c9ced8;
+    --show-right: #22c55e;
+    --show-wrong: #ef4444;
+    --toy-case: #d9dde3;
+    --toy-case-dark: #b5bbc4;
+    --toy-ink: #1f2329;
+}
+
+.quiz-stage.theme-toy {
+    background: radial-gradient(circle at 50% 30%, #f2f4f7 0%, var(--toy-case) 55%, var(--toy-case-dark) 100%);
+    border-radius: 32px;
+    box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.8), inset 0 -6px 0 rgba(0, 0, 0, 0.12), 0 8px 18px rgba(0, 0, 0, 0.25);
+    color: var(--toy-ink);
+}
+
+.games-menu__item.theme-toy {
+    color: var(--toy-ink);
+    background: radial-gradient(circle at 50% 20%, #f2f4f7 0%, var(--toy-case) 70%);
+    border: 3px solid var(--toy-case-dark);
+    border-radius: 24px;
+}
+
+.games-menu__item.theme-toy .games-menu__desc {
+    color: #4b5360;
+}
+
+.games-menu__item.theme-toy .games-menu__title,
+.theme-toy .quiz-logo {
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    color: var(--toy-ink);
+    text-shadow: none;
+}
+
+.games-menu__item.theme-toy .games-menu__title {
+    color: #d63031;
+}
+
+.theme-toy .quiz-logo__over,
+.theme-toy .quiz-setup__label {
+    color: #4b5360;
+}
+
+.theme-toy .quiz-setup__intro,
+.theme-toy .quiz-note {
+    color: #3b424d;
+}
+
+.theme-toy .quiz-back {
+    color: #4b5360;
+}
+
+.theme-toy .quiz-answer {
+    color: var(--toy-ink);
+    background: var(--show-gold);
+    border: none;
+    border-radius: 9999px;
+    clip-path: none;
+    font-weight: 900;
+    box-shadow: 0 5px 0 #c99a00;
+}
+
+.theme-toy .quiz-answer:active:not([disabled]) {
+    box-shadow: 0 1px 0 #c99a00;
+    transform: translateY(4px);
+}
+
+.theme-toy select {
+    color: var(--toy-ink);
+    background: #fff;
+    border: 2px solid var(--toy-case-dark);
+}
+
+.simon-best {
+    margin: 0;
+    font-weight: 800;
+    color: #3b424d;
+}
+
+.simon-best--new {
+    color: #b45309;
+}
+
+.simon {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.simon.is-shake {
+    animation: rain-shake 0.3s linear;
+}
+
+/* Display strip: score, round and lives on black, like an LCD */
+.simon-hud {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.5rem 0.9rem;
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    font-weight: 800;
+    color: #ff6b6b;
+    background: #111418;
+    border-radius: 12px;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.7);
+}
+
+.simon-lives {
+    display: flex;
+    gap: 0.3rem;
+}
+
+.simon-life {
+    width: 12px;
+    height: 12px;
+    background: #3a2020;
+    border-radius: 50%;
+}
+
+.simon-life.is-on {
+    background: #ff4d4d;
+    box-shadow: 0 0 8px #ff4d4d;
+}
+
+.simon-name {
+    margin: 0;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-align: center;
+    color: #3b424d;
+}
+
+/* The theka as slots grouped by vibhag, the vibhag divider in orange */
+.simon-theka {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4rem 0;
+}
+
+.simon-vibhag {
+    display: flex;
+    gap: 0.25rem;
+    padding: 0 0.45rem;
+    border-right: 3px solid var(--orange-500);
+}
+
+.simon-vibhag:last-child {
+    border-right: none;
+}
+
+.simon-slot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 40px;
+    padding: 0 0.35rem;
+    font-weight: 800;
+    color: var(--toy-ink);
+    background: #fff;
+    border: 2px solid var(--toy-case-dark);
+    border-radius: 10px;
+    transition: background 0.1s ease, transform 0.1s ease;
+}
+
+.simon-slot--later {
+    background: rgba(255, 255, 255, 0.35);
+    border-style: dashed;
+}
+
+.simon-slot--rest {
+    color: #6b7280;
+    background: transparent;
+    border-color: transparent;
+}
+
+.simon-slot.is-lit {
+    background: var(--show-gold);
+    border-color: #c99a00;
+    transform: scale(1.08);
+}
+
+.simon-slot.is-shown {
+    background: #fff7d6;
+}
+
+.simon-slot.is-done {
+    color: #fff;
+    background: var(--show-right);
+    border-color: #15803d;
+}
+
+.simon-slot.is-next {
+    border-color: var(--orange-500);
+    box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.35);
+}
+
+.simon-status {
+    min-height: 1.4em;
+    margin: 0;
+    font-weight: 800;
+    text-align: center;
+    color: var(--toy-ink);
+}
+
+/* Big round colour buttons */
+.simon-pad {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+    padding: 0.9rem;
+    background: #2b2f36;
+    border-radius: 28px;
+    box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.5);
+}
+
+.simon-pad--5,
+.simon-pad--6 {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.simon-pad--7,
+.simon-pad--8 {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.simon-pad.is-off .simon-btn {
+    pointer-events: none;
+}
+
+.simon-btn {
+    --btn: #888;
+    min-height: 76px;
+    font-size: 1.15rem;
+    font-weight: 900;
+    color: #fff;
+    background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.45), transparent 55%), var(--btn);
+    border: none;
+    border-radius: 22px;
+    box-shadow: 0 6px 0 rgba(0, 0, 0, 0.35);
+    filter: brightness(0.72) saturate(0.85);
+    cursor: pointer;
+    touch-action: manipulation;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    transition: filter 0.08s ease, transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.simon-btn.is-lit {
+    filter: brightness(1.15) saturate(1.1);
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35), 0 0 22px var(--btn);
+    transform: translateY(4px);
+}
+
+.simon-btn.is-wrong {
+    --btn: var(--show-wrong);
+    filter: brightness(1.1);
+}
+
+.simon-btn--red    { --btn: #ef4444; }
+.simon-btn--blue   { --btn: #3b82f6; }
+.simon-btn--yellow { --btn: #eab308; }
+.simon-btn--green  { --btn: #22c55e; }
+.simon-btn--orange { --btn: #f97316; }
+.simon-btn--purple { --btn: #a855f7; }
+.simon-btn--pink   { --btn: #ec4899; }
+.simon-btn--teal   { --btn: #14b8a6; }
+
+@media (min-width: 768px) {
+    .simon-btn {
+        min-height: 96px;
+        font-size: 1.35rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .simon-slot,
+    .simon-btn {
+        transition: none;
+    }
+}

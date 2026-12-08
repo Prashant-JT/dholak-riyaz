@@ -10,6 +10,7 @@ import { QuizGame } from './quizView.js';
 import { GhostGame } from './ghostView.js';
 import { RainGame } from './rainView.js';
 import { PairsGame } from './pairsView.js';
+import { SimonGame } from './simonView.js';
 
 interface Game {
     start(): void;
@@ -30,6 +31,7 @@ const GAMES: GameEntry[] = [
     { id: 'ghost', theme: 'theme-rig',   titleKey: 'games.ghostTitle', descKey: 'games.ghostCard', make: (s, exit) => new GhostGame(s, exit) },
     { id: 'rain',  theme: 'theme-arcade', titleKey: 'games.rainTitle', descKey: 'games.rainCard', make: (s, exit) => new RainGame(s, exit) },
     { id: 'pairs', theme: 'theme-table', titleKey: 'games.pairsTitle', descKey: 'games.pairsCard', make: (s, exit) => new PairsGame(s, exit) },
+    { id: 'simon', theme: 'theme-toy',   titleKey: 'games.simonTitle', descKey: 'games.simonCard', make: (s, exit) => new SimonGame(s, exit) },
 ];
 
 export class MiniGamesView implements View {

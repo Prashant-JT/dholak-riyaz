@@ -159,7 +159,9 @@ Dholak/
 │       │   ├── rainEngine.ts      # Bol rain: waves, speed, points, lives (pure)
 │       │   ├── rainView.ts        # Bol rain arcade game: falling lanes, guide then memory, local high score
 │       │   ├── pairsEngine.ts     # Theka pairs: deck (no two thekas that sound the same), flips, matches (pure)
-│       │   └── pairsView.ts       # Theka pairs card game: name ↔ theka cards, moves, time, local best
+│       │   ├── pairsView.ts       # Theka pairs card game: name ↔ theka cards, moves, time, local best
+│       │   ├── simonEngine.ts     # Simon says theka: buttons per sound, rounds growing by one bol, lives (pure)
+│       │   └── simonView.ts       # Simon says theka toy game: watch the bols light up, repeat them, local best
 │       └── riyaz/
 │           ├── sessionWizard.ts
 │           ├── wizardDraft.ts
