@@ -1,23 +1,24 @@
 /**
- * MINI GAMES — "Camino a Ustad" quiz view (game-show style)
+ * MINI GAMES — "Camino a Ustad" quiz (game-show style)
  * Setup (taal picker) → 10 questions with a ladder and three lifelines → result. Nothing is saved.
+ * Rendered inside the Mini juegos stage by MiniGamesView (gamesView.ts).
  * Spec: docs/superpowers/specs/2026-12-08-mini-games-design.md
  */
 
-import { createElement, createSectionHeader } from '../../core/utils.js';
+import { createElement } from '../../core/utils.js';
 import { t, tArray, getLang } from '../../i18n/index.js';
 import { TAALS } from '../../data/taals/index.js';
 import { ACTIVE_TAAL_IDS } from '../../data/taals/lookup.js';
-import type { View } from '../../types.js';
 import {
     thekaPool, questionForLevel, judgeComplete, intruderIsRight, cleanBol, orderAnswer, orderIsRight, vibhags,
+    soundKey, audienceVotes,
     isSilence, isAskable, hasThapki, askedCells, LADDER_SIZE, SAFE_LEVELS, safeLevelBelow,
     type Question, type Theka, type BolVerdict,
 } from './quizEngine.js';
 
 const REVEAL_MS = 900;   // suspense before green / red, like the show
 
-type Lifeline = '5050' | 'hint' | 'swap';
+type Lifeline = '5050' | 'audience' | 'swap';
 
 interface GameState {
     pool: Theka[];
@@ -28,26 +29,22 @@ interface GameState {
     hidden: Set<string>;           // ruled out by 50:50 / hint (complete: option index, intruder: cell index)
     placed: string[];              // order questions: bols tapped so far
     marked: Set<number>;           // intruder questions: cells marked as wrong
+    audience: { label: string; pct: number }[] | null;   // the audience vote, once asked
     locked: boolean;               // answer given, waiting for "next"
 }
 
-export class MiniGamesView implements View {
-    private root!: HTMLElement;
-    private body!: HTMLElement;
+export class QuizGame {
     private taalChoice = 'all';
     private state: GameState | null = null;
     private timer: number | null = null;
 
-    public render(): HTMLElement {
-        this.root = createElement('section', { id: 'games', className: 'view-section' });
-        this.root.appendChild(createSectionHeader(t('games.pageTitle'), t('games.pageSubtitle')));
-        this.body = createElement('div', { className: 'quiz-stage' });
-        this.root.appendChild(this.body);
+    constructor(private readonly body: HTMLElement, private readonly onExit: () => void) {}
+
+    public start(): void {
         this.renderSetup();
-        return this.root;
     }
 
-    public onLeave(): void {
+    public stop(): void {
         if (this.timer !== null) window.clearTimeout(this.timer);
         this.timer = null;
         this.state = null;
@@ -81,7 +78,14 @@ export class MiniGamesView implements View {
         });
         card.appendChild(start);
         card.appendChild(error);
+        card.appendChild(this.backButton());
         this.body.appendChild(card);
+    }
+
+    private backButton(): HTMLElement {
+        const back = createElement('button', { type: 'button', className: 'quiz-back' }, t('games.backToGames'));
+        back.addEventListener('click', () => { this.stop(); this.onExit(); });
+        return back;
     }
 
     private startGame(pool: Theka[]): void {
@@ -91,8 +95,8 @@ export class MiniGamesView implements View {
         used.add(question.theka);
         this.state = {
             pool, level: 1, used, question,
-            lifelines: new Set<Lifeline>(['5050', 'hint', 'swap']),
-            hidden: new Set(), placed: [], marked: new Set(), locked: false,
+            lifelines: new Set<Lifeline>(['5050', 'audience', 'swap']),
+            hidden: new Set(), placed: [], marked: new Set(), audience: null, locked: false,
         };
         this.renderQuestion();
     }
@@ -117,6 +121,7 @@ export class MiniGamesView implements View {
         else if (s.question.kind === 'intruder') this.renderIntruder(card, feedback);
         else this.renderOrder(card, feedback);
 
+        if (s.audience) card.appendChild(this.audiencePanel(s.audience));
         card.appendChild(feedback);
         layout.appendChild(card);
         layout.appendChild(this.buildLadder());
@@ -345,6 +350,7 @@ export class MiniGamesView implements View {
         s.hidden = new Set();
         s.placed = [];
         s.marked = new Set();
+        s.audience = null;
         s.locked = false;
         this.body.classList.remove('is-locked');
         this.renderQuestion();
@@ -356,7 +362,7 @@ export class MiniGamesView implements View {
         const s = this.state;
         const row = createElement('div', { className: 'quiz-lifelines', 'aria-label': t('games.lifelines') });
         if (!s) return row;
-        ([['5050', 'games.life5050', 'games.life5050Name'], ['hint', 'games.lifeHint', 'games.lifeHintName'], ['swap', 'games.lifeSwap', 'games.lifeSwapName']] as const)
+        ([['5050', 'games.life5050', 'games.life5050Name'], ['audience', 'games.lifeAudience', 'games.lifeAudienceName'], ['swap', 'games.lifeSwap', 'games.lifeSwapName']] as const)
             .forEach(([id, badge, name]) => {
                 const btn = createElement('button', { type: 'button', className: 'quiz-lifeline', 'aria-label': t(name), title: t(name) }, t(badge));
                 if (!s.lifelines.has(id)) { btn.setAttribute('disabled', 'true'); btn.classList.add('is-used'); }
@@ -374,42 +380,89 @@ export class MiniGamesView implements View {
 
         if (id === 'swap') {
             const other = questionForLevel(s.pool, s.level, s.used, Math.random, q.kind);
-            if (other) { s.used.add(other.theka); s.question = other; s.hidden = new Set(); s.placed = []; s.marked = new Set(); }
+            if (other) { s.used.add(other.theka); s.question = other; s.hidden = new Set(); s.placed = []; s.marked = new Set(); s.audience = null; }
             this.renderQuestion();
             return;
         }
 
-        const removeWrong = (n: number) => {
-            if (q.kind === 'complete') {
-                // 50:50 removes two wrong options, the hint one
-                q.options.map((o, i) => ({ o, i }))
-                    .filter(({ o, i }) => judgeComplete(q, o) === 'wrong' && !s.hidden.has(String(i)))
-                    .slice(0, n).forEach(({ i }) => s.hidden.add(String(i)));
-            } else if (q.kind === 'intruder') {
-                // Rule out cells that are certainly right: 50:50 leaves one decoy per intruder, the hint a third
-                const cells = q.theka.rows.flat();
-                const candidates = cells.map((_, i) => i)
-                    .filter(i => !q.swapped.includes(i) && isAskable(cells[i].bol) && !s.hidden.has(String(i)) && !s.marked.has(i));
-                const shuffled = [...candidates].sort(() => Math.random() - 0.5);
-                const clear = n === 2 ? Math.max(0, candidates.length - q.swapped.length) : Math.ceil(candidates.length / 3);
-                shuffled.slice(0, clear).forEach(i => s.hidden.add(String(i)));
-            } else {
-                // Order: place the next bols correctly (50:50 two, hint one), never the last one
-                const answer = orderAnswer(q);
-                const keep = s.placed.every((b, k) => orderIsRight([b], [answer[k]])) ? s.placed.length : 0;
-                s.placed = answer.slice(0, Math.min(answer.length - 1, keep + n));
-            }
-        };
+        if (id === 'audience') { s.audience = this.askAudience(); this.renderQuestion(); return; }
 
-        if (id === '5050') removeWrong(2);
-        if (id === 'hint') removeWrong(1);
-        this.renderQuestion();
-        if (id === 'hint') {
-            const fb = this.body.querySelector<HTMLElement>('.quiz-feedback');
-            if (!fb) return;
-            const tip = getLang() === 'en' ? q.theka.tip.en : q.theka.tip.es;
-            fb.appendChild(createElement('p', { className: 'quiz-hint' }, `${t('games.hintTip')}: ${tip}`));
+        // 50:50
+        if (q.kind === 'complete') {
+            // Two wrong options go
+            q.options.map((o, i) => ({ o, i }))
+                .filter(({ o, i }) => judgeComplete(q, o) === 'wrong' && !s.hidden.has(String(i)))
+                .slice(0, 2).forEach(({ i }) => s.hidden.add(String(i)));
+        } else if (q.kind === 'intruder') {
+            // Cells that are certainly right are ruled out, leaving one decoy per intruder
+            const cells = q.theka.rows.flat();
+            const candidates = cells.map((_, i) => i)
+                .filter(i => !q.swapped.includes(i) && isAskable(cells[i].bol) && !s.hidden.has(String(i)) && !s.marked.has(i));
+            const shuffled = [...candidates].sort(() => Math.random() - 0.5);
+            shuffled.slice(0, Math.max(0, candidates.length - q.swapped.length)).forEach(i => s.hidden.add(String(i)));
+        } else {
+            // The next two bols are placed correctly, never the last one
+            const answer = orderAnswer(q);
+            const keep = s.placed.every((b, k) => orderIsRight([b], [answer[k]])) ? s.placed.length : 0;
+            s.placed = answer.slice(0, Math.min(answer.length - 1, keep + 2));
         }
+        this.renderQuestion();
+    }
+
+    /**
+     * Pregunta al público. Complete: a vote per visible option. Intruder: which vibhag hides a swapped bol.
+     * Order: which bol comes next. The audience is less reliable as the level rises (audienceVotes).
+     */
+    private askAudience(): { label: string; pct: number }[] {
+        const s = this.state;
+        if (!s) return [];
+        const q = s.question;
+        let labels: string[] = [];
+        let right: number[] = [];
+
+        if (q.kind === 'complete') {
+            const visible = q.options.map((o, i) => ({ o, i })).filter(({ i }) => !s.hidden.has(String(i)));
+            labels = visible.map(({ o, i }) => `${'ABCD'[i]}: ${o.join(' · ')}`);
+            right = visible.map(({ o }, k) => (judgeComplete(q, o) !== 'wrong' ? k : -1)).filter(k => k >= 0);
+        } else if (q.kind === 'intruder') {
+            // Flat index range of each vibhag; only vibhags with bols that can be swapped
+            let offset = 0;
+            const groups = vibhags(q.theka).map((g, n) => {
+                const ids = g.map((_, k) => offset + k);
+                offset += g.length;
+                return { n, ids };
+            }).filter(g => g.ids.some(i => isAskable(q.theka.rows.flat()[i].bol)));
+            labels = groups.map(g => t('games.vibhagN', g.n + 1));
+            right = groups.map((g, k) => (g.ids.some(i => q.swapped.includes(i)) ? k : -1)).filter(k => k >= 0);
+        } else {
+            const answer = orderAnswer(q);
+            const next = answer[s.placed.length];
+            if (next === undefined) return [];
+            const remaining = [...q.shuffled];
+            s.placed.forEach(b => { const i = remaining.indexOf(b); if (i >= 0) remaining.splice(i, 1); });
+            // One choice per distinct sound left
+            const seen = new Set<string>();
+            labels = remaining.filter(b => { const k = soundKey(b); if (seen.has(k)) return false; seen.add(k); return true; });
+            right = labels.map((b, k) => (soundKey(b) === soundKey(next) ? k : -1)).filter(k => k >= 0);
+        }
+        const pct = audienceVotes(labels.length, right, s.level, Math.random);
+        return labels.map((label, k) => ({ label, pct: pct[k] }));
+    }
+
+    private audiencePanel(votes: { label: string; pct: number }[]): HTMLElement {
+        const s = this.state;
+        const panel = createElement('div', { className: 'quiz-audience' });
+        const title = s?.question.kind === 'intruder' ? t('games.audienceIntruder')
+            : s?.question.kind === 'order' ? t('games.audienceOrder') : t('games.audienceTitle');
+        panel.appendChild(createElement('p', { className: 'quiz-audience__title' }, title));
+        votes.forEach(v => {
+            const row = createElement('div', { className: 'quiz-audience__row' });
+            row.appendChild(createElement('span', { className: 'quiz-audience__label' }, v.label));
+            row.appendChild(createElement('progress', { className: 'quiz-audience__bar', max: '100', value: String(v.pct) }));
+            row.appendChild(createElement('span', { className: 'quiz-audience__pct' }, `${v.pct} %`));
+            panel.appendChild(row);
+        });
+        return panel;
     }
 
     // ── Ladder & end ──────────────────────────────────────────────────────────
@@ -456,6 +509,7 @@ export class MiniGamesView implements View {
         const again = createElement('button', { type: 'button', className: 'quiz-answer quiz-start' }, t('games.playAgain'));
         again.addEventListener('click', () => { this.state = null; this.renderSetup(); });
         card.appendChild(again);
+        card.appendChild(this.backButton());
         this.body.appendChild(card);
         this.state = null;
     }

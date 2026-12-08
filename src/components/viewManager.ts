@@ -10,7 +10,7 @@ import { TaalView } from '../views/taals.js';
 import { KaydasView } from '../views/kaydas.js';
 import { SongsView } from '../views/songs.js';
 import { FillersView } from '../views/fillers.js';
-import { MiniGamesView } from '../views/games/quizView.js';
+import { MiniGamesView } from '../views/games/gamesView.js';
 import { SessionWizardView } from '../views/riyaz/sessionWizard.js';
 import { StatsView } from '../views/stats.js';
 import { TAALS } from '../data/taals/index.js';

@@ -8,7 +8,7 @@ import { ACTIVE_TAAL_IDS } from '../src/data/taals/lookup';
 import {
     cleanBol, soundKey, judgeBol, isSilence, thekaPool, askable, vibhags,
     buildComplete, buildIntruder, buildOrder, orderAnswer, orderIsRight, judgeComplete, intruderIsRight,
-    questionForLevel, difficultyForLevel, safeLevelBelow, LADDER_SIZE, QUESTION_KINDS,
+    questionForLevel, difficultyForLevel, safeLevelBelow, LADDER_SIZE, QUESTION_KINDS, audienceVotes,
     type Rng, type Difficulty, type QuestionKind,
 } from '../src/views/games/quizEngine';
 
@@ -185,5 +185,39 @@ describe('ladder', () => {
         expect(safeLevelBelow(7)).toBe(3);
         expect(safeLevelBelow(8)).toBe(7);
         expect(safeLevelBelow(10)).toBe(7);
+    });
+});
+
+describe('audience lifeline', () => {
+    it('percents add up to 100, one per choice', () => {
+        for (let seed = 1; seed <= 50; seed++) {
+            const votes = audienceVotes(4, [2], 5, seeded(seed));
+            expect(votes).toHaveLength(4);
+            expect(votes.reduce((a, b) => a + b, 0)).toBe(100);
+            votes.forEach(v => expect(v).toBeGreaterThanOrEqual(0));
+        }
+    });
+
+    it('usually backs the right choice, less reliably on harder levels', () => {
+        const hits = (level: number) => {
+            let n = 0;
+            for (let seed = 1; seed <= 400; seed++) {
+                // Consecutive seeds give close first values with this generator: warm it up first
+                const rng = seeded(seed);
+                for (let k = 0; k < 3; k++) rng();
+                const v = audienceVotes(4, [1], level, rng);
+                if (v.indexOf(Math.max(...v)) === 1) n++;
+            }
+            return n / 400;
+        };
+        expect(hits(1)).toBeGreaterThan(0.8);
+        expect(hits(10)).toBeLessThan(hits(1));
+        expect(hits(10)).toBeGreaterThan(0.4);
+        expect(hits(10)).toBeLessThan(0.9);
+    });
+
+    it('several right choices (two vibhags with a change) both stand out when trusted', () => {
+        const v = audienceVotes(4, [0, 3], 1, () => 0.1);
+        expect(Math.min(v[0], v[3])).toBeGreaterThan(Math.max(v[1], v[2]));
     });
 });

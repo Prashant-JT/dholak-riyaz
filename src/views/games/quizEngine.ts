@@ -368,3 +368,24 @@ export function questionForLevel(
     }
     return null;
 }
+
+// ── Audience lifeline ─────────────────────────────────────────────────────────
+
+/**
+ * "Pregunta al público": a made-up vote, in whole percents summing to 100, one per choice.
+ * The audience usually backs the right choice(s), less reliably as the level rises, so it helps
+ * without settling the question: you still decide whether to trust it.
+ */
+export function audienceVotes(choices: number, right: readonly number[], level: number, rng: Rng): number[] {
+    if (choices <= 0) return [];
+    const trust = level <= 3 ? 0.9 : level <= 6 ? 0.75 : 0.6;
+    const wrong = Array.from({ length: choices }, (_, i) => i).filter(i => !right.includes(i));
+    const favourites = wrong.length === 0 || (right.length > 0 && rng() < trust) ? right : [pick(wrong, rng)];
+    const weights = Array.from({ length: choices }, (_, i) => (favourites.includes(i) ? 3 + 2 * rng() : 0.4 + rng()));
+    const total = weights.reduce((a, b) => a + b, 0);
+    const pct = weights.map(w => Math.round((w / total) * 100));
+    // Rounding can leave 99 or 101: the largest share absorbs it
+    const top = pct.indexOf(Math.max(...pct));
+    pct[top] += 100 - pct.reduce((a, b) => a + b, 0);
+    return pct;
+}

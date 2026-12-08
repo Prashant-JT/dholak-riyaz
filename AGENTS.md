@@ -151,8 +151,11 @@ Dholak/
 │       │   ├── statsStorageData.ts # Supabase space used: storage_usage() RPC
 │       │   └── statsStorageUI.ts  # Space-used card and the 80 % warning banner
 │       ├── games/
-│       │   ├── quizEngine.ts      # "¿Quién quiere ser Ustad?" questions from the taal data (pure, testable)
-│       │   └── quizView.ts        # Mini games view: setup, question + ladder, lifelines, result (nothing saved)
+│       │   ├── gamesView.ts       # Mini games section: game menu (GAMES list), stage, onLeave cleanup
+│       │   ├── quizEngine.ts      # "Camino a Ustad" questions from the taal data (pure, testable)
+│       │   ├── quizView.ts        # Quiz game: setup, question + ladder, lifelines, result (nothing saved)
+│       │   ├── ghostEngine.ts     # Ghost metronome: plan, mic onset detector, tempo and Sam judgement (pure)
+│       │   └── ghostView.ts       # Ghost metronome game: settings, clicks + microphone, per-round result
 │       └── riyaz/
 │           ├── sessionWizard.ts
 │           ├── wizardDraft.ts

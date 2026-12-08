@@ -16,7 +16,7 @@ show, not a test. Own name and look (inspired by the genre, not a copy of any sh
   short thekas first, long ones later
 - New question types can be added to the same game (one builder in the engine + one renderer in the view)
 - Ladder of titles instead of money (Aprendiz → … → Ustad), safe levels at 3 and 7, a wrong answer ends the game
-- Lifelines, once each: 50:50, pista del ustad, cambiar pregunta
+- Lifelines, once each: 50:50, pregunta al público, cambiar pregunta
 - Choose "all taals" or a single taal before starting
 - Bols that sound the same count as correct; Dhi where Dhit goes counts but shows a thapki note
 - The theka is shown as bol chips grouped by vibhag with the orange vibhag divider (not the full taal table)
@@ -47,5 +47,7 @@ show, not a test. Own name and look (inspired by the genre, not a copy of any sh
 
 ## Builder's calls
 - Complete keeps at least two bols visible; intruder swaps at most a third of the bols.
-- Pista: complete → removes one wrong option; intruder → rules out a third of the right cells; order → places the next bol.
-  Always shows the taal tip. 50:50: complete → two wrong options; intruder → one decoy left per intruder; order → two bols.
+- Pregunta al público (replaced the taal-tip hint, which did not help, and a 2 s peek, which gave the answer away):
+  a made-up vote in percents. Complete → per visible option; intruder → which vibhag hides a change; order → the next bol.
+  The audience backs the right answer ~90 % of the time on levels 1–3, ~75 % on 4–6, ~60 % on 7–10.
+- 50:50: complete → two wrong options; intruder → one decoy left per intruder; order → two bols placed.
