@@ -654,5 +654,11 @@ export const SONGS: Song[] = [
         artist: "Devocional",
         taal: "Keherwa (8 beats)",
         youtubeUrl: "https://www.youtube.com/watch?v=6CBD3NlxaQA"
+    },
+    {
+        title: "Tumhe Yaad Karke Raat Din",
+        artist: "Devocional",
+        taal: "Rupak (7 beats)",
+        youtubeUrl: "https://www.youtube.com/watch?v=b2EmrRnRqvg"
     }
 ];
