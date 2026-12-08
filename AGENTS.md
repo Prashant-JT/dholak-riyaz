@@ -150,6 +150,9 @@ Dholak/
 │       │   ├── statsStorage.ts    # Supabase space used: %, days-until-full (pure)
 │       │   ├── statsStorageData.ts # Supabase space used: storage_usage() RPC
 │       │   └── statsStorageUI.ts  # Space-used card and the 80 % warning banner
+│       ├── games/
+│       │   ├── quizEngine.ts      # "¿Quién quiere ser Ustad?" questions from the taal data (pure, testable)
+│       │   └── quizView.ts        # Mini games view: setup, question + ladder, lifelines, result (nothing saved)
 │       └── riyaz/
 │           ├── sessionWizard.ts
 │           ├── wizardDraft.ts

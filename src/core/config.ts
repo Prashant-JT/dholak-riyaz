@@ -26,7 +26,8 @@ export const CONFIG: AppConfig = {
         FILLERS: 'fillers',
         SONGS: 'songs',
         RIYAZ: 'riyaz',
-        STATS: 'stats'
+        STATS: 'stats',
+        GAMES: 'games'
     },
     
     MOBILE_BREAKPOINT: 768,
@@ -38,7 +39,8 @@ export const CONFIG: AppConfig = {
 
     NAVIGATION: [
         { id: 'riyaz', label: 'Sesión Riyaz' },
-        { id: 'stats', label: 'Estadísticas', separator: true },
+        { id: 'stats', label: 'Estadísticas' },
+        { id: 'games', label: 'Mini juegos', separator: true },
         { id: 'dashboard', label: 'Metrónomo' },
         { id: 'glosario', label: 'Teoría', separator: true },
         { id: 'dadra', label: 'Dadra (6B)' },

@@ -1,7 +1,4 @@
-/**
- * TYPE DEFINITIONS
- * Global type definitions for the application
- */
+/** TYPE DEFINITIONS — global type definitions for the application */
 
 // ── BOLS TYPES ───────────────────────────────────────────────────────────────
 
@@ -154,6 +151,7 @@ export interface ViewsConfig {
     SONGS: string;
     RIYAZ: string;
     STATS: string;
+    GAMES: string;   // mini games section
 }
 
 export interface NavigationItem {

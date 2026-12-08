@@ -10,6 +10,7 @@ import { TaalView } from '../views/taals.js';
 import { KaydasView } from '../views/kaydas.js';
 import { SongsView } from '../views/songs.js';
 import { FillersView } from '../views/fillers.js';
+import { MiniGamesView } from '../views/games/quizView.js';
 import { SessionWizardView } from '../views/riyaz/sessionWizard.js';
 import { StatsView } from '../views/stats.js';
 import { TAALS } from '../data/taals/index.js';
@@ -65,6 +66,7 @@ export class ViewManager {
         this.views.set(CONFIG.VIEWS.KAYDAS,     new KaydasView());
         this.views.set(CONFIG.VIEWS.SONGS,      new SongsView());
         this.views.set(CONFIG.VIEWS.FILLERS,    new FillersView());
+        this.views.set(CONFIG.VIEWS.GAMES,      new MiniGamesView());
 
         // Taal views — generated automatically from NAVIGATION
         CONFIG.NAVIGATION
