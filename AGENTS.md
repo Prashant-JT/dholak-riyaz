@@ -155,7 +155,9 @@ Dholak/
 │       │   ├── quizEngine.ts      # "Camino a Ustad" questions from the taal data (pure, testable)
 │       │   ├── quizView.ts        # Quiz game: setup, question + ladder, lifelines, result (nothing saved)
 │       │   ├── ghostEngine.ts     # Ghost metronome: plan, mic onset detector, tempo and Sam judgement (pure)
-│       │   └── ghostView.ts       # Ghost metronome game: settings, clicks + microphone, per-round result
+│       │   ├── ghostView.ts       # Ghost metronome game: settings, clicks + microphone, per-round result
+│       │   ├── rainEngine.ts      # Bol rain: waves, speed, points, lives (pure)
+│       │   └── rainView.ts        # Bol rain arcade game: falling lanes, guide then memory, local high score
 │       └── riyaz/
 │           ├── sessionWizard.ts
 │           ├── wizardDraft.ts

@@ -6299,3 +6299,303 @@ body.dark .stats-block-audio {
 .theme-rig .ghost-result__verdict {
     font-family: inherit;
 }
+
+/* theme-arcade — Lluvia de bols: an 80s arcade cabinet.
+   Black screen, neon magenta and cyan, chunky pixel-style letters, scanlines. */
+.quiz-stage.theme-arcade,
+.games-menu__item.theme-arcade {
+    --show-deep: #05010d;
+    --show-panel: #12052a;
+    --show-line: #00e5ff;
+    --show-gold: #ffe600;
+    --show-text: #f4f0ff;
+    --show-dim: #b59cff;
+    --show-right: #00ff9c;
+    --show-wrong: #ff2e63;
+    --arcade-pink: #ff2bd6;
+    --arcade-font: 'Press Start 2P', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+
+.quiz-stage.theme-arcade {
+    background:
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 3px),
+        linear-gradient(transparent 60%, rgba(255, 43, 214, 0.18)),
+        radial-gradient(ellipse at 50% 0%, rgba(0, 229, 255, 0.18), transparent 60%),
+        var(--show-deep);
+    border-radius: 6px;
+    box-shadow: inset 0 0 0 3px #2a0f55, 0 0 0 2px var(--arcade-pink);
+}
+
+.games-menu__item.theme-arcade {
+    background: linear-gradient(180deg, #160634 0%, var(--show-deep) 100%);
+    border: 2px solid var(--arcade-pink);
+    border-radius: 6px;
+    box-shadow: 0 0 14px rgba(255, 43, 214, 0.35);
+}
+
+.games-menu__item.theme-arcade .games-menu__title,
+.theme-arcade .quiz-logo {
+    font-family: var(--arcade-font);
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--show-gold);
+    text-shadow: 3px 3px 0 var(--arcade-pink), 0 0 16px rgba(255, 230, 0, 0.4);
+}
+
+.theme-arcade .quiz-logo__over {
+    font-family: var(--arcade-font);
+    color: var(--show-line);
+}
+
+.theme-arcade .quiz-answer {
+    color: var(--show-deep);
+    background: var(--show-gold);
+    border: none;
+    border-radius: 0;
+    clip-path: none;
+    font-family: var(--arcade-font);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    box-shadow: 4px 4px 0 var(--arcade-pink);
+}
+
+.theme-arcade .quiz-answer:hover:not([disabled]) {
+    background: #fff27a;
+}
+
+.theme-arcade .quiz-start {
+    animation: rain-blink 1s steps(2, start) infinite;
+}
+
+.theme-arcade select {
+    border-color: var(--arcade-pink);
+    border-radius: 0;
+    font-family: var(--arcade-font);
+}
+
+@keyframes rain-blink {
+    50% { opacity: 0.55; }
+}
+
+.rain-best {
+    margin: 0;
+    font-family: var(--arcade-font);
+    font-weight: 700;
+    color: var(--show-line);
+}
+
+.rain-best--new {
+    color: var(--show-gold);
+    animation: rain-blink 0.6s steps(2, start) infinite;
+}
+
+/* ── Board ─────────────────────────────────── */
+
+.rain {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+.rain.is-shake {
+    animation: rain-shake 0.3s linear;
+}
+
+@keyframes rain-shake {
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+}
+
+.rain-hud {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-family: var(--arcade-font);
+    font-weight: 800;
+}
+
+.rain-hud__score {
+    color: var(--show-gold);
+}
+
+.rain-hud__streak {
+    color: var(--arcade-pink);
+}
+
+.rain-hud__lives {
+    display: flex;
+    gap: 0.3rem;
+}
+
+.rain-life {
+    width: 14px;
+    height: 14px;
+    background: #2a0f55;
+    clip-path: polygon(50% 100%, 0 40%, 0 15%, 25% 0, 50% 18%, 75% 0, 100% 15%, 100% 40%);
+}
+
+.rain-life.is-on {
+    background: var(--show-wrong);
+}
+
+.rain-theka-name {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--show-dim);
+}
+
+.rain-theka {
+    justify-content: flex-start;
+}
+
+.rain-theka .quiz-vibhag {
+    border-right-color: var(--arcade-pink);
+}
+
+.rain-bol {
+    min-width: 40px;
+    min-height: 36px;
+    font-size: 0.9rem;
+    border-radius: 0;
+}
+
+.rain-bol--done {
+    color: var(--show-right);
+    background: rgba(0, 255, 156, 0.12);
+}
+
+.rain-bol--guide {
+    color: rgba(244, 240, 255, 0.35);
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.rain-bol--hidden {
+    color: rgba(181, 156, 255, 0.4);
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.rain-bol--next {
+    color: var(--show-deep);
+    background: var(--show-gold);
+    animation: rain-blink 0.8s steps(2, start) infinite;
+}
+
+/* Lanes: the drops fall inside, the ground at the bottom */
+.rain-field {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.4rem;
+    height: 52vh;
+    min-height: 300px;
+    max-height: 460px;
+    padding: 0 0.3rem;
+    overflow: hidden;
+    border: 2px solid #2a0f55;
+}
+
+.rain-lane {
+    position: relative;
+    border-right: 1px dashed rgba(0, 229, 255, 0.15);
+}
+
+.rain-lane:last-of-type {
+    border-right: none;
+}
+
+.rain-ground {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 6px;
+    background: var(--arcade-pink);
+    box-shadow: 0 0 14px var(--arcade-pink);
+}
+
+.rain-drop {
+    position: absolute;
+    top: -48px;
+    left: 50%;
+    transform: translateX(-50%);
+    min-width: 64px;
+    min-height: 48px;
+    padding: 0 0.4rem;
+    font-family: var(--arcade-font);
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: var(--show-deep);
+    background: var(--show-line);
+    border: none;
+    border-radius: 0;
+    box-shadow: 3px 3px 0 var(--arcade-pink);
+    cursor: pointer;
+    touch-action: manipulation;
+    animation-name: rain-fall;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+}
+
+.rain-drop.is-frozen {
+    animation-play-state: paused;
+    pointer-events: none;
+}
+
+.rain-drop.is-hit {
+    background: var(--show-right);
+    box-shadow: 0 0 18px var(--show-right);
+}
+
+.rain-drop.is-wrong {
+    color: var(--show-text);
+    background: var(--show-wrong);
+}
+
+.rain-drop.is-right:not(.is-hit) {
+    background: var(--show-gold);
+    box-shadow: 0 0 18px var(--show-gold);
+}
+
+/* Falls from just above the lane to the ground line: relative to the lane, so it fits any screen */
+@keyframes rain-fall {
+    from { top: -48px; }
+    to   { top: calc(100% - 54px); }
+}
+
+.rain-fall--8 { animation-duration: 1.6s; }
+.rain-fall--9 { animation-duration: 1.8s; }
+.rain-fall--10 { animation-duration: 2.0s; }
+.rain-fall--11 { animation-duration: 2.2s; }
+.rain-fall--12 { animation-duration: 2.4s; }
+.rain-fall--13 { animation-duration: 2.6s; }
+.rain-fall--14 { animation-duration: 2.8s; }
+.rain-fall--15 { animation-duration: 3.0s; }
+.rain-fall--16 { animation-duration: 3.2s; }
+.rain-fall--17 { animation-duration: 3.4s; }
+.rain-fall--18 { animation-duration: 3.6s; }
+.rain-fall--19 { animation-duration: 3.8s; }
+.rain-fall--20 { animation-duration: 4.0s; }
+.rain-fall--21 { animation-duration: 4.2s; }
+.rain-fall--22 { animation-duration: 4.4s; }
+.rain-fall--23 { animation-duration: 4.6s; }
+.rain-fall--24 { animation-duration: 4.8s; }
+.rain-fall--25 { animation-duration: 5.0s; }
+
+.rain-msg {
+    min-height: 1.4em;
+    margin: 0;
+    font-family: var(--arcade-font);
+    font-weight: 700;
+    text-align: center;
+    color: var(--show-gold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .theme-arcade .quiz-start,
+    .rain-bol--next,
+    .rain-best--new {
+        animation: none;
+    }
+}
