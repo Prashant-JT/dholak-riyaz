@@ -58,6 +58,22 @@ export function formatAtSecs(secs: number): string {
     return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
 }
 
+/**
+ * When a comment was written, in the app timezone: '7 Dic 20:14'.
+ * The year is added only when it is not the current one: '7 Dic 2025 20:14'.
+ */
+export function formatCommentTime(iso: string, monthsShort: readonly string[], timeZone: string, now: Date = new Date()): string {
+    const parts = (d: Date): Record<string, string> => Object.fromEntries(
+        new Intl.DateTimeFormat('en-GB', {
+            timeZone, year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false,
+        }).formatToParts(d).map(p => [p.type, p.value])
+    );
+    const p = parts(new Date(iso));
+    const month = monthsShort[Number(p.month) - 1] ?? p.month;
+    const year = p.year === parts(now).year ? '' : ` ${p.year}`;
+    return `${Number(p.day)} ${month}${year} ${p.hour}:${p.minute}`;
+}
+
 // ── Identity (per device) ─────────────────────────────────────────────────────
 
 export function getReviewer(): string | null {

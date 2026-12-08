@@ -5,7 +5,7 @@
 
 import { describe, it, expect, beforeEach } from 'vitest';
 import {
-    parseReview, formatAtSecs, commentsFor,
+    parseReview, formatAtSecs, formatCommentTime, commentsFor,
     reactionSummary, findReaction, scoresFor, findScore, REVIEW_REACTIONS, getReviewer, setReviewer,
 } from '../src/views/stats/statsReviews';
 import type { RecordingReview } from '../src/views/stats/statsTypes';
@@ -129,4 +129,26 @@ describe('reviewer identity', () => {
         expect(getReviewer()).toBe('meera');
     });
 
+});
+
+describe('formatCommentTime', () => {
+    const MONTHS = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+    const NOW = new Date('2026-12-08T10:00:00Z');
+
+    it('shows day, month and 24 h time in the app timezone, without the current year', () => {
+        // Canary Islands is UTC+0 in winter
+        expect(formatCommentTime('2026-12-07T20:14:00Z', MONTHS, 'Atlantic/Canary', NOW)).toBe('7 Dic 20:14');
+    });
+
+    it('applies summer time (UTC+1)', () => {
+        expect(formatCommentTime('2026-07-01T08:05:00Z', MONTHS, 'Atlantic/Canary', NOW)).toBe('1 Jul 09:05');
+    });
+
+    it('rolls over to the next day across midnight in the app timezone', () => {
+        expect(formatCommentTime('2026-06-30T23:30:00Z', MONTHS, 'Atlantic/Canary', NOW)).toBe('1 Jul 00:30');
+    });
+
+    it('adds the year when it is not the current one', () => {
+        expect(formatCommentTime('2025-12-31T21:00:00Z', MONTHS, 'Atlantic/Canary', NOW)).toBe('31 Dic 2025 21:00');
+    });
 });

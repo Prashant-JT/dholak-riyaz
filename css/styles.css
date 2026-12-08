@@ -3982,6 +3982,18 @@ body.dark .storage-warn--critical {
     color: var(--text-muted);
 }
 
+.rec-review-comment__time {
+    margin-left: auto;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    opacity: 0.8;
+}
+
+/* The time already takes the free space; the delete button sits right after it */
+.rec-review-comment__time + .rec-review-del {
+    margin-left: 0;
+}
+
 .rec-review-comment__body {
     margin: 0;
     font-size: 0.85rem;

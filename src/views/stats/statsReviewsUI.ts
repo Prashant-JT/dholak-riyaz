@@ -4,11 +4,12 @@
  */
 
 import { createElement } from '../../core/utils.js';
-import { t } from '../../i18n/index.js';
+import { CONFIG } from '../../core/config.js';
+import { t, tArray } from '../../i18n/index.js';
 import type { ReviewStore, RecordingReview } from './statsTypes.js';
 import {
     NEG_REACTIONS_START, REVIEWERS, clearReviewer, REVIEW_SCORE_MAX, findScore, scoresFor, REVIEW_BODY_MAX,
-    getReviewer, setReviewer, commentsFor, reactionSummary, findReaction, formatAtSecs,
+    getReviewer, setReviewer, commentsFor, reactionSummary, findReaction, formatAtSecs, formatCommentTime,
 } from './statsReviews.js';
 import { addReview, deleteReview, updateReviewScore } from './statsReviewsData.js';
 import { verifyPassword } from '../../core/auth.js';
@@ -267,6 +268,10 @@ function buildComment(
         }
         head.appendChild(stamp);
     }
+
+    // Secondary to the take timestamp: pushed to the right end of the row
+    head.appendChild(createElement('time', { className: 'rec-review-comment__time', datetime: c.created_at },
+        formatCommentTime(c.created_at, tArray('stats.monthsShort'), CONFIG.TIMEZONE)));
 
     if (me !== null && c.author === me) {
         const del = createElement('button', {
