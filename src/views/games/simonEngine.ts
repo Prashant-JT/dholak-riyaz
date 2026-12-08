@@ -28,6 +28,9 @@ export function buttonsFor(th: Theka, bank: readonly string[], rng: Rng): string
         const k = soundKey(b);
         if (!seen.has(k)) { seen.add(k); own.push(b); }
     });
+    // Dhi is accepted for Dhit (and the other way round): never offer one as a distractor for the other
+    if (seen.has('dhit')) seen.add('dhin');
+    if (seen.has('dhin')) seen.add('dhit');
     const extra = [...bank].map(b => ({ b, k: rng() })).sort((a, z) => a.k - z.k).map(x => x.b)
         .filter(b => {
             const k = soundKey(b);
@@ -63,11 +66,15 @@ export interface SimonState {
     score: number;
     thekasDone: number;
     cleanRound: boolean;    // no mistake in the current round so far
+    longest: number;        // longest round repeated in full, across thekas
 }
 
 export function newState(theka: Theka): SimonState {
     const seq = sequenceOf(theka);
-    return { theka, seq, length: Math.min(START_LENGTH, seq.length), typed: 0, lives: LIVES, score: 0, thekasDone: 0, cleanRound: true };
+    return {
+        theka, seq, length: Math.min(START_LENGTH, seq.length), typed: 0, lives: LIVES, score: 0, thekasDone: 0,
+        cleanRound: true, longest: 0,
+    };
 }
 
 export type PressResult =
@@ -92,6 +99,7 @@ export function press(s: SimonState, bol: string): PressResult {
 
     const points = roundPoints(s.length, s.cleanRound);
     s.score += points;
+    s.longest = Math.max(s.longest, s.length);
     s.typed = 0;
     s.cleanRound = true;
     if (s.length < s.seq.length) {

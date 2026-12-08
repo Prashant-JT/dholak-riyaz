@@ -6,7 +6,7 @@
  */
 
 import { createElement } from '../../core/utils.js';
-import { t, tArray, getLang } from '../../i18n/index.js';
+import { t, tArray } from '../../i18n/index.js';
 import { TAALS } from '../../data/taals/index.js';
 import { ACTIVE_TAAL_IDS } from '../../data/taals/lookup.js';
 import {
@@ -519,8 +519,8 @@ function capital(kind: string): string {
     return kind.charAt(0).toUpperCase() + kind.slice(1);
 }
 
-/** 'Keherwa Taal · Keherwa variación 1 (Base Bollywood)' in the active language. */
+/** The label above the theka: just the taal. */
 function thekaLabel(th: Theka): string {
-    const variation = th.variation ? (getLang() === 'en' ? th.variation.en : th.variation.es) : t('games.mainPattern');
-    return `${th.taalName} · ${variation}`;
+    // Taal only: variation names are arbitrary and their brackets often spell out the bols being asked
+    return th.taalName;
 }

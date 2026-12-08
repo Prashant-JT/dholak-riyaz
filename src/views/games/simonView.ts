@@ -5,7 +5,7 @@
  */
 
 import { createElement } from '../../core/utils.js';
-import { t, getLang } from '../../i18n/index.js';
+import { t } from '../../i18n/index.js';
 import { TAALS } from '../../data/taals/index.js';
 import { ACTIVE_TAAL_IDS } from '../../data/taals/lookup.js';
 import { thekaPool, vibhags, isAskable, cleanBol, soundKey, type Theka } from './quizEngine.js';
@@ -29,6 +29,7 @@ export class SimonGame {
     private mode: 'watch' | 'repeat' | 'pause' = 'watch';
     private timers: number[] = [];
     private lastTheka: Theka | null = null;
+    private keyboard = false;   // the player used the keyboard on the pad
 
     constructor(private readonly body: HTMLElement, private readonly onExit: () => void) {}
 
@@ -77,6 +78,7 @@ export class SimonGame {
             if (!first) { this.renderSetup(t('games.noThekas')); return; }
             this.s = newState(first.theka);
             this.buttons = first.buttons;
+            this.mode = 'watch';
             this.renderBoard();
             this.demo();
         });
@@ -98,7 +100,13 @@ export class SimonGame {
         const span = Math.max(3, Math.ceil(sorted.length / 3));
         const start = Math.min(Math.max(0, sorted.length - span), done * Math.ceil(span / 2));
         const window = sorted.slice(start, start + span);
-        const order = [...window.filter(th => th !== this.lastTheka), ...sorted].sort(() => Math.random() - 0.5);
+        const shuffle = (list: Theka[]) => list.map(th => ({ th, k: Math.random() })).sort((a, b) => a.k - b.k).map(x => x.th);
+        const notLast = (th: Theka) => th !== this.lastTheka;
+        const order = [
+            ...shuffle(window.filter(notLast)),
+            ...shuffle(sorted.filter(th => notLast(th) && !window.includes(th))),
+            ...(this.lastTheka ? [this.lastTheka] : []),
+        ];
         for (const theka of order) {
             const buttons = buttonsFor(theka, this.bank, Math.random);
             if (playable(theka, buttons)) { this.lastTheka = theka; return { theka, buttons }; }
@@ -122,8 +130,8 @@ export class SimonGame {
         hud.appendChild(lives);
         game.appendChild(hud);
 
-        const name = s.theka.variation ? (getLang() === 'en' ? s.theka.variation.en : s.theka.variation.es) : t('games.mainPattern');
-        game.appendChild(createElement('p', { className: 'simon-name' }, `${s.theka.taalName} · ${name}`));
+        // Taal only: variation names are arbitrary and their brackets often spell out the bols
+        game.appendChild(createElement('p', { className: 'simon-name' }, s.theka.taalName));
         game.appendChild(createElement('div', { className: 'simon-theka', id: 'simonTheka' }));
         game.appendChild(createElement('p', { className: 'simon-status', id: 'simonStatus', 'aria-live': 'polite' }));
 
@@ -132,20 +140,36 @@ export class SimonGame {
             const btn = createElement('button', {
                 type: 'button', className: `simon-btn simon-btn--${COLOURS[i % COLOURS.length]}`, dataset: { bol },
             }, bol);
-            btn.addEventListener('pointerdown', (e: Event) => { e.preventDefault(); this.onPress(bol, btn); });
-            btn.addEventListener('keydown', (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.onPress(bol, btn); } });
+            // Counted on release, so a scroll that starts on a button (pointercancel) is not a tap
+            let armed = false;
+            btn.addEventListener('pointerdown', (e: PointerEvent) => { armed = e.button === 0; });
+            btn.addEventListener('pointercancel', () => { armed = false; });
+            btn.addEventListener('pointerleave', () => { armed = false; });
+            btn.addEventListener('pointerup', (e: PointerEvent) => {
+                if (!armed || e.button !== 0) return;
+                armed = false;
+                this.onPress(bol, btn);
+            });
+            btn.addEventListener('keydown', (e: KeyboardEvent) => {
+                if (e.repeat || (e.key !== 'Enter' && e.key !== ' ')) return;
+                e.preventDefault();
+                this.keyboard = true;
+                this.onPress(bol, btn);
+            });
             pad.appendChild(btn);
         });
         game.appendChild(pad);
         this.body.appendChild(game);
         this.drawTheka();
+        // Keyboard players keep a focused button after a new theka is dealt (the old ones were just removed)
+        if (this.keyboard) this.body.querySelector<HTMLElement>('.simon-btn')?.focus();
     }
 
     /**
      * The theka with its vibhags. Slots beyond this round stay dim; this round's slots are shown during the demo
      * (`lit` = the one lighting now) and filled with what you tap while repeating.
      */
-    private drawTheka(lit = -1, revealUpTo = -1): void {
+    private drawTheka(lit = -1, revealUpTo = -1, doneUpTo = -1, missAt = -1): void {
         const s = this.s;
         const host = this.body.querySelector('#simonTheka');
         if (!s || !host) return;
@@ -158,7 +182,9 @@ export class SimonGame {
                 const idx = k++;
                 let cls = 'simon-slot';
                 let text = '';
-                if (idx >= s.length) cls += ' simon-slot--later';
+                if (idx === missAt) { text = cleanBol(m.bol); cls += ' is-miss'; }
+                else if (idx < doneUpTo) { text = cleanBol(m.bol); cls += ' is-done'; }
+                else if (idx >= s.length || (doneUpTo >= 0 && idx >= doneUpTo)) cls += ' simon-slot--later';
                 else if (this.mode === 'watch') {
                     if (idx <= revealUpTo) { text = cleanBol(m.bol); cls += idx === lit ? ' is-lit' : ' is-shown'; }
                 } else if (idx < s.typed) { text = cleanBol(m.bol); cls += ' is-done'; }
@@ -182,6 +208,7 @@ export class SimonGame {
         const round = this.body.querySelector('#simonRound');
         if (round) round.textContent = t('games.simonRound', s.length, s.seq.length);
         this.body.querySelectorAll('.simon-life').forEach((el, i) => el.classList.toggle('is-on', i < s.lives));
+        this.body.querySelector('.simon-lives')?.setAttribute('aria-label', t('games.rainLives', s.lives));
     }
 
     private setPad(enabled: boolean): void {
@@ -225,11 +252,14 @@ export class SimonGame {
         if (!s || this.mode !== 'repeat') return;
         btn.classList.add('is-lit');
         this.later(180, () => btn.classList.remove('is-lit'));
+        const roundLength = s.length;
+        const at = s.typed;
         const r = press(s, bol);
+        const thapki = r.kind !== 'wrong' && r.thapki ? ` · ${t('games.thapkiNote')}` : '';
 
         if (r.kind === 'right') {
             this.drawTheka();
-            if (r.thapki) this.status(t('games.thapkiNote'));
+            this.status(thapki ? t('games.thapkiNote') : t('games.simonYourTurn', s.length));
             return;
         }
         this.mode = 'pause';
@@ -237,6 +267,8 @@ export class SimonGame {
         if (r.kind === 'wrong') {
             btn.classList.add('is-wrong');
             this.later(500, () => btn.classList.remove('is-wrong'));
+            // Keep what was right, and show in red the bol that was expected where you slipped
+            this.drawTheka(-1, -1, at, at);
             this.refreshHud();
             this.body.querySelector('.simon')?.classList.add('is-shake');
             this.later(350, () => this.body.querySelector('.simon')?.classList.remove('is-shake'));
@@ -244,20 +276,22 @@ export class SimonGame {
             this.later(AFTER_MS + 400, () => (r.over ? this.renderEnd() : this.demo()));
             return;
         }
-        this.drawTheka();
+        // The whole round stays green during the pause
+        this.drawTheka(-1, -1, roundLength);
         this.refreshHud();
         if (r.kind === 'round') {
-            this.status(t('games.simonGood', r.points));
+            this.status(t('games.simonGood', r.points) + thapki);
             this.later(AFTER_MS, () => this.demo());
             return;
         }
         // Whole cycle: next theka
-        this.status(t('games.simonCycle', r.points));
+        this.status(t('games.simonCycle', r.points) + thapki);
         this.later(AFTER_MS + 500, () => {
             const next = this.pickTheka(s.thekasDone + 1);
             if (!next) { this.renderEnd(); return; }
             nextTheka(s, next.theka);
             this.buttons = next.buttons;
+            this.mode = 'watch';
             this.renderBoard();
             this.demo();
         });
@@ -274,7 +308,7 @@ export class SimonGame {
         if (!s) return;
         const score = s.score;
         const thekas = s.thekasDone;
-        const reached = s.length;
+        const reached = s.longest;
         const record = score > 0 && score > this.best();
         if (record) { try { localStorage.setItem(BEST_KEY, String(score)); } catch { /* private mode */ } }
         this.stop();

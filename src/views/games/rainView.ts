@@ -5,7 +5,7 @@
  */
 
 import { createElement } from '../../core/utils.js';
-import { t, getLang } from '../../i18n/index.js';
+import { t } from '../../i18n/index.js';
 import { TAALS } from '../../data/taals/index.js';
 import { ACTIVE_TAAL_IDS } from '../../data/taals/lookup.js';
 import { thekaPool, vibhags, isAskable, cleanBol, type Theka } from './quizEngine.js';
@@ -117,9 +117,9 @@ export class RainGame {
         hud.appendChild(lives);
         game.appendChild(hud);
 
-        const name = s.theka.variation ? (getLang() === 'en' ? s.theka.variation.en : s.theka.variation.es) : t('games.mainPattern');
+        // Taal only: variation names are arbitrary and their brackets often spell out the bols
         game.appendChild(createElement('p', { className: 'rain-theka-name' },
-            `${s.theka.taalName} · ${name}${guideOn(s) ? '' : ` · ${t('games.rainFromMemory')}`}`));
+            `${s.theka.taalName}${guideOn(s) ? '' : ` · ${t('games.rainFromMemory')}`}`));
         game.appendChild(this.thekaLine());
 
         const field = createElement('div', { className: 'rain-field', id: 'rainField' });

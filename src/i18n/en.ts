@@ -628,7 +628,7 @@ export const en: Strings = {
         simonWrong:    (bol: string) => `No: it was ${bol}. Again`,
         simonGood:     (n: number) => `Nice! +${n}`,
         simonCycle:    (n: number) => `Full cycle! +${n} · New theka`,
-        simonEndSub:   (thekas: number, reached: number) => `Thekas completed: ${thekas} · You reached ${reached} bols`,
+        simonEndSub:   (thekas: number, reached: number) => `Thekas completed: ${thekas} · Longest round: ${reached} bols`,
         pairsTitle:    'Theka pairs',
         pairsOverline: 'Memory game',
         pairsCard:     'Cards face down: match each variation name with its theka.',

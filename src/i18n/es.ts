@@ -659,7 +659,7 @@ export const es = {
         simonWrong:    (bol: string) => `No: tocaba ${bol}. Otra vez`,
         simonGood:     (n: number) => `¡Bien! +${n}`,
         simonCycle:    (n: number) => `¡Ciclo completo! +${n} · Theka nuevo`,
-        simonEndSub:   (thekas: number, reached: number) => `Thekas completos: ${thekas} · Llegaste a ${reached} bols`,
+        simonEndSub:   (thekas: number, reached: number) => `Thekas completos: ${thekas} · Ronda más larga: ${reached} bols`,
         pairsTitle:    'Parejas de thekas',
         pairsOverline: 'Juego de memoria',
         pairsCard:     'Cartas boca abajo: empareja cada nombre de variación con su theka.',

@@ -26,11 +26,21 @@ describe('buttons', () => {
             const rng = seeded(seed);
             const th = pool[Math.floor(rng() * pool.length)];
             const buttons = buttonsFor(th, bank, rng);
-            expect(buttons.length).toBeGreaterThanOrEqual(Math.min(MIN_BUTTONS, buttons.length));
+            expect(buttons.length).toBeGreaterThanOrEqual(MIN_BUTTONS);
             expect(buttons.length).toBeLessThanOrEqual(MAX_BUTTONS);
             expect(new Set(buttons.map(soundKey)).size).toBe(buttons.length);
             const sounds = new Set(sequenceOf(th).map(soundKey));
             if (sounds.size <= MAX_BUTTONS) expect(playable(th, buttons)).toBe(true);
+        }
+    });
+
+    it('a Dhit theka never gets a Dhi distractor (it would count as right)', () => {
+        const dhit = pool.filter(th => sequenceOf(th).some(b => soundKey(b) === 'dhit') && !sequenceOf(th).some(b => soundKey(b) === 'dhin'));
+        expect(dhit.length).toBeGreaterThan(0);
+        for (let seed = 1; seed <= 300; seed++) {
+            const th = dhit[seed % dhit.length];
+            const buttons = buttonsFor(th, bank, seeded(seed));
+            expect(buttons.some(b => soundKey(b) === 'dhin')).toBe(false);
         }
     });
 
@@ -55,6 +65,7 @@ describe('rounds', () => {
         }
         expect(kinds.filter(k => k === 'round')).toHaveLength(s.seq.length - START_LENGTH);
         expect(s.length).toBe(s.seq.length);
+        expect(s.longest).toBe(s.seq.length);
         const expected = Array.from({ length: s.seq.length - START_LENGTH + 1 }, (_, i) => roundPoints(START_LENGTH + i, true))
             .reduce((a, b) => a + b, 0);
         expect(s.score).toBe(expected);
@@ -88,8 +99,10 @@ describe('rounds', () => {
         const s = newState(dadra);
         s.score = 120;
         const other = pool.find(th => th !== dadra) ?? dadra;
+        s.longest = 6;
         nextTheka(s, other);
         expect(s.length).toBe(START_LENGTH);
+        expect(s.longest).toBe(6);
         expect(s.score).toBe(120);
         expect(s.thekasDone).toBe(1);
         expect(showMs(1)).toBeLessThan(showMs(0));
