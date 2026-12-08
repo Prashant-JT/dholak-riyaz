@@ -161,7 +161,9 @@ Dholak/
 │       │   ├── pairsEngine.ts     # Theka pairs: deck (no two thekas that sound the same), flips, matches (pure)
 │       │   ├── pairsView.ts       # Theka pairs card game: name ↔ theka cards, moves, time, local best
 │       │   ├── simonEngine.ts     # Simon says theka: buttons per sound, rounds growing by one bol, lives (pure)
-│       │   └── simonView.ts       # Simon says theka toy game: watch the bols light up, repeat them, local best
+│       │   ├── simonView.ts       # Simon says theka toy game: watch the bols light up, repeat them, local best
+│       │   ├── detectiveEngine.ts # Taal detective: cases (one telling vibhag, 4 suspects), clues, points, rank (pure)
+│       │   └── detectiveView.ts   # Taal detective noir game: redacted theka, suspects, clues, 8 cases, local best
 │       └── riyaz/
 │           ├── sessionWizard.ts
 │           ├── wizardDraft.ts
