@@ -263,6 +263,7 @@ export const en: Strings = {
         recDownload:       '⬇ Download',
         recEmpty:          'No audio was recorded in this take. Please try again.',
         recNoMic:          'No microphone permission',
+        recFailed:         'Could not start recording. Pause other audio and try again.',
         recUnsupported:    'Your browser does not support audio recording',
         recKeep:           'Save with the session',
         recOptional:       'Optional: record one take per song or bhajan.',

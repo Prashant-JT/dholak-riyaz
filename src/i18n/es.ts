@@ -271,6 +271,7 @@ export const es = {
         recDownload:       '⬇ Descargar',
         recEmpty:          'No se grabó audio en esta toma. Vuelve a intentarlo.',
         recNoMic:          'Sin permiso de micrófono',
+        recFailed:         'No se pudo empezar a grabar. Pausa otros audios y vuelve a intentarlo.',
         recUnsupported:    'Tu navegador no soporta grabación de audio',
         recKeep:           'Guardar con la sesión',
         recOptional:       'Opcional: graba una toma por canción o bhajan.',

@@ -17,6 +17,8 @@ import {
 
 /** Chunk length while recording: at most this much audio is lost if the page dies. */
 const CHECKPOINT_MS = 5000;
+/** Longest wait for the microphone before the start is given up (the prompt stays answerable). */
+const MIC_TIMEOUT_MS = 15000;
 import { formatTime } from './formatTime.js';
 import { enhanceAudio } from '../../components/audioPlayer.js';
 
@@ -203,7 +205,8 @@ export function renderRecordingZone(block: SessionBlock): HTMLElement {
 
     // ── Start / stop handler ────────────────────────────────────────────────
     recBtn.addEventListener('click', async () => {
-        if (mediaRecorder && mediaRecorder.state === 'recording') {
+        // Also a paused recorder (iOS interruption): stop it, never start a second one over it
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
             if (stopped) trackPendingWrite(stopped);
             mediaRecorder.stop();
             return;
@@ -219,49 +222,67 @@ export function renderRecordingZone(block: SessionBlock): HTMLElement {
             'audio/webm; codecs=opus', 'audio/ogg; codecs=opus', 'audio/ogg', 'audio/webm',
         ].find(m => MediaRecorder.isTypeSupported(m)) ?? '';
 
-        // Created and resumed inside the tap, before the mic prompt: iOS only lets a
-        // context start from a user gesture, and one created after the await can stay
-        // suspended — the recorder then runs but delivers no audio (an empty take).
-        const audioCtx = new AudioContext();
-        void audioCtx.resume().catch(() => { /* checked again once the mic is open */ });
+        // A failed start must always free the button: a take that could not start
+        // (or came out empty) never stops the next one
+        const failStart = (message: string): void => {
+            statusEl.textContent = message;
+            starting = false;
+            recBtn.disabled = false;
+            refreshLimit();
+        };
 
         // Echo cancellation and noise suppression off so the lehra/song
         // playing from the speaker is captured alongside the dholak.
-        let micStream: MediaStream;
+        // iOS can leave the request hanging when the audio is busy: give up after a while
+        // so the button is free again (a late stream is released straight away)
+        const micRequest = navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+            video: false,
+        });
+        let micTimer = 0;
+        const timeout = new Promise<null>(resolve => { micTimer = window.setTimeout(() => resolve(null), MIC_TIMEOUT_MS); });
+        let micStream: MediaStream | null;
         try {
-            micStream = await navigator.mediaDevices.getUserMedia({
-                audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
-                video: false,
-            });
+            micStream = await Promise.race([micRequest, timeout]);
         } catch {
-            void audioCtx.close();
-            statusEl.textContent = t('step2.recNoMic');
-            starting = false;
-            recBtn.disabled = false;
-            syncHint();
+            clearTimeout(micTimer);
+            failStart(t('step2.recNoMic'));
             return;
         }
+        clearTimeout(micTimer);
+        if (!micStream) {
+            void micRequest.then(s => s.getTracks().forEach(tr => tr.stop())).catch(() => {});
+            failStart(t('step2.recFailed'));
+            return;
+        }
+        const stream = micStream;
+        const releaseMic = (): void => stream.getTracks().forEach(tr => tr.stop());
         // The user may have left the block while the mic prompt was open
         if (!wrapper.isConnected) {
-            micStream.getTracks().forEach(tr => tr.stop());
-            void audioCtx.close();
+            releaseMic();
             starting = false;
             return;
         }
 
-        if (audioCtx.state !== 'running') await audioCtx.resume().catch(() => {});
-        // Mic gain: micStream → source → GainNode (1.3×) → destination stream
-        const source   = audioCtx.createMediaStreamSource(micStream);
-        const gainNode = audioCtx.createGain();
-        gainNode.gain.value = 1.3;
-        const dest     = audioCtx.createMediaStreamDestination();
-        source.connect(gainNode);
-        gainNode.connect(dest);
-
-        // 48 kbps keeps percussion clear while a 5-minute take stays under ~2 MB
+        // Recorded straight from the microphone. An AudioContext in between (for a
+        // gain boost) could stay suspended on iOS: the take came out empty and the
+        // next start waited forever for resume(), leaving the button locked.
+        // 48 kbps keeps percussion clear while a 5-minute take stays under ~2 MB.
         const recOptions: MediaRecorderOptions = { audioBitsPerSecond: 48_000 };
         if (mimeType) recOptions.mimeType = mimeType;
-        const recorder = new MediaRecorder(dest.stream, recOptions);
+        let recorder: MediaRecorder;
+        try {
+            try {
+                recorder = new MediaRecorder(stream, recOptions);
+            } catch {
+                recorder = new MediaRecorder(stream);   // options refused: browser defaults
+            }
+        } catch (err) {
+            console.error('Error starting recorder:', err);
+            releaseMic();
+            failStart(t('step2.recFailed'));
+            return;
+        }
         mediaRecorder = recorder;
         const chunks: BlobPart[] = [];
         const recordedTypeAtStart = mimeType || recorder.mimeType || 'audio/webm';
@@ -279,20 +300,8 @@ export function renderRecordingZone(block: SessionBlock): HTMLElement {
             checkpoint = checkpoint.then(() => appendPartialChunk(partialId, chunk));
         });
 
-        // An interruption (call, another app taking the audio) suspends the context
-        // and the recording goes silent: resume it as soon as possible
-        const resumeIfStalled = (): void => {
-            if (audioCtx.state !== 'running' && audioCtx.state !== 'closed' && recorder.state === 'recording') {
-                void audioCtx.resume().catch(() => {});
-            }
-        };
-        audioCtx.addEventListener('statechange', resumeIfStalled);
-
         recorder.addEventListener('stop', () => {
-            micStream.getTracks().forEach(tr => tr.stop());
-            audioCtx.removeEventListener('statechange', resumeIfStalled);
-            // track.stop() does not fire 'ended', so close the context explicitly
-            void audioCtx.close();
+            releaseMic();
             clearInterval(recTick);
 
             const recordedType = mimeType || recorder.mimeType || 'audio/webm';
@@ -320,16 +329,29 @@ export function renderRecordingZone(block: SessionBlock): HTMLElement {
                 .finally(markStored);
         });
 
-        recorder.start(CHECKPOINT_MS);
+        // The system can take the microphone away (call, Siri, another app): end the take
+        // with what was recorded so the button never stays stuck on "Stop"
+        const stopIfRecording = (): void => { if (recorder.state !== 'inactive') recorder.stop(); };
+        stream.getAudioTracks().forEach(tr => tr.addEventListener('ended', stopIfRecording));
+        recorder.addEventListener('error', stopIfRecording);
+
+        try {
+            recorder.start(CHECKPOINT_MS);
+        } catch (err) {
+            console.error('Error starting recorder:', err);
+            mediaRecorder = null;
+            stopped = null;
+            releaseMic();
+            void finishPartialTake(partialId, new Blob([])).finally(markStored);   // drops the empty draft
+            failStart(t('step2.recFailed'));
+            return;
+        }
         // Going to the background (screen lock, app switch) may be the last chance
         // before iOS kills the page: checkpoint the audio recorded since the last chunk
         const flushOnHide = (): void => {
             if (document.visibilityState === 'hidden' && recorder.state === 'recording') recorder.requestData();
         };
         document.addEventListener('visibilitychange', flushOnHide);
-        // Back in the foreground: the context may have been suspended while away
-        document.addEventListener('visibilitychange', resumeIfStalled);
-        recorder.addEventListener('stop', () => document.removeEventListener('visibilitychange', resumeIfStalled));
         recorder.addEventListener('stop', () => document.removeEventListener('visibilitychange', flushOnHide));
         starting = false;
         recBtn.disabled = false;
