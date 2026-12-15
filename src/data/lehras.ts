@@ -8,6 +8,8 @@ import type { Lehra } from '../types';
 export const LEHRAS: Lehra[] = [
     // Dadra
     { taal: 'dadra', label: '80 BPM - 9 mins', url: 'https://www.youtube.com/embed/yQMJTiumpJo' },
+    // Deepchandi
+    { taal: 'deepchandi', label: 'Krishna Dance Tilak - 5 mins', url: 'https://www.youtube.com/embed/q8JTIvKktT0' },
     // Teental
     { taal: 'teental', label: '80 BPM - 108 ciclos - 22 mins', url: 'https://www.youtube.com/embed/gMnk1T5zto4' },
     { taal: 'teental', label: '105 BPM - 108 ciclos - 16 mins', url: 'https://www.youtube.com/embed/HmGBJYfuBN0' },

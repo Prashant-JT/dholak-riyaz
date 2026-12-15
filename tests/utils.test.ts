@@ -192,9 +192,10 @@ describe('fillLehraSelect', () => {
         const sel = newSelect();
         fillLehraSelect(sel, LEHRAS, { grouped: true });
         const groups = Array.from(sel.querySelectorAll('optgroup'));
-        expect(groups.map(g => g.label)).toEqual([TAALS.dadra.name, TAALS.teental.name]);
+        expect(groups.map(g => g.label)).toEqual([TAALS.dadra.name, TAALS.deepchandi.name, TAALS.teental.name]);
         expect(groups[0].querySelectorAll('option')).toHaveLength(1);
-        expect(groups[1].querySelectorAll('option')).toHaveLength(8);
+        expect(groups[1].querySelectorAll('option')).toHaveLength(1);
+        expect(groups[2].querySelectorAll('option')).toHaveLength(8);
     });
 
     it('appends after existing options', () => {
