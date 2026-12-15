@@ -21,6 +21,7 @@ interface ReviewsQuery extends PromiseLike<{ data: unknown; error: DbError | nul
     delete: () => ReviewsQuery;
     eq: (column: string, value: string) => ReviewsQuery;
     order: (column: string, opts?: { ascending: boolean }) => ReviewsQuery;
+    range: (from: number, to: number) => ReviewsQuery;
 }
 
 function table(): ReviewsQuery {
@@ -37,11 +38,27 @@ export interface NewReview {
     at_secs?: number | null;
 }
 
-/** Every review (two users — the table stays small). Throws if the table is unreachable. */
+/** Rows per request: the Supabase API returns at most 1000 rows per query (max_rows). */
+export const REVIEWS_PAGE_SIZE = 1000;
+
+/**
+ * Every review, oldest first. Throws if the table is unreachable.
+ * Read page by page: a single request stops at the API row cap and would silently
+ * drop the newest reviews (new comments vanish on reload, Telegram links find nothing).
+ */
 export async function fetchReviews(): Promise<RecordingReview[]> {
-    const { data, error } = await table().select('*').order('created_at', { ascending: true });
-    if (error) throw new Error(error.message);
-    return (Array.isArray(data) ? data : []).map(parseReview).filter((r): r is RecordingReview => r !== null);
+    const rows: unknown[] = [];
+    for (let from = 0; ; from += REVIEWS_PAGE_SIZE) {
+        const { data, error } = await table().select('*')
+            .order('created_at', { ascending: true })
+            .order('id', { ascending: true })   // stable order across pages
+            .range(from, from + REVIEWS_PAGE_SIZE - 1);
+        if (error) throw new Error(error.message);
+        const page = Array.isArray(data) ? data : [];
+        rows.push(...page);
+        if (page.length < REVIEWS_PAGE_SIZE) break;
+    }
+    return rows.map(parseReview).filter((r): r is RecordingReview => r !== null);
 }
 
 export async function addReview(input: NewReview): Promise<RecordingReview> {
