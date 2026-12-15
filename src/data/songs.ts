@@ -660,5 +660,17 @@ export const SONGS: Song[] = [
         artist: "Devocional",
         taal: "Rupak (7 beats)",
         youtubeUrl: "https://www.youtube.com/watch?v=b2EmrRnRqvg"
+    },
+    {
+        title: "Radha Kaise Na Jale",
+        artist: "Bollywood",
+        taal: "Keherwa (8 beats)",
+        youtubeUrl: "https://www.youtube.com/watch?v=BlYyNh0Yh08"
+    },
+    {
+        title: "Woh Kisna Hai",
+        artist: "Bollywood",
+        taal: "Keherwa (8 beats)",
+        youtubeUrl: "https://www.youtube.com/watch?v=nKaVU5zhkX0"
     }
 ];
