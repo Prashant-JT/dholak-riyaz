@@ -277,4 +277,4 @@ Personal music practice project — MIT.
 
 ---
 
-**Version:** 2.10.0 · **Last updated:** 2026-12-08
+**Version:** 2.11.0 · **Last updated:** 2026-12-15

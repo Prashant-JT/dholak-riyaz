@@ -673,7 +673,7 @@ Before considering a task complete, verify:
 
 - [ ] ✅ All `.ts` files compile without errors
 - [ ] ✅ `npm run build` runs successfully
-- [ ] ✅ `npm test` passes — all tests green (623 at v2.10.0). Includes `tests/conformance.test.ts`, which fails on new inline styles, new `any`, `dark:` classes or files over the size budget — fix the code, and **lower** its baseline when you remove a violation (never raise it)
+- [ ] ✅ `npm test` passes — all tests green (651 at v2.11.0). Includes `tests/conformance.test.ts`, which fails on new inline styles, new `any`, `dark:` classes or files over the size budget — fix the code, and **lower** its baseline when you remove a violation (never raise it)
 - [ ] ✅ `dist/` folder exists with `.js` files
 - [ ] ✅ `index.html` loads `dist/app.js`
 - [ ] ✅ CSS has all required classes
@@ -849,6 +849,7 @@ Bob (AI assistant) is responsible for tracking releases and deciding when to pro
 | `v2.8.0` | 2026-12-02 | Laggis per taal: Variations/Laggis filter in each taal, laggi bols readable under the variation during a Riyaz block (draft only), Keherwa and Dadra laggis, step 2 bols grouped by vibhag on phones |
 | `v2.9.0` | 2026-12-05 | Lehra speed ramp in the Riyaz warm-up (from/to speed, step every N min of playback, beep on each change), Keherwa Laggi 2 and tihais |
 | `v2.10.0` | 2026-12-08 | Mini games section (Camino a Ustad quiz, Metrónomo fantasma, Lluvia de bols), Telegram notifications for comments, medals, daily riyaz reminder and Sunday summary, time shown on review comments |
+| `v2.11.0` | 2026-12-15 | Parejas de thekas, Simón dice theka and Detective de taal mini games, review comments past the 1000-row API cap load again, record button never stuck on iOS, Deepchandi lehra |
 
 ### When to propose a new release
 Bob must propose a new GitHub release when **any of these thresholds are reached**:
